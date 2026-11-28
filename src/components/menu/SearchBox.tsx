@@ -10,7 +10,11 @@ export default function SearchBox() {
     event.preventDefault();
 
     const searchTerm = keyword.trim();
-    navigate(searchTerm ? `/products?search=${encodeURIComponent(searchTerm)}` : "/products");
+    navigate({
+      pathname: "/",
+      search: searchTerm ? `?search=${encodeURIComponent(searchTerm)}` : "",
+      hash: "#products",
+    });
   };
 
   return (
