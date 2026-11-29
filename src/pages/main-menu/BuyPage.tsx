@@ -1,19 +1,14 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { FormEvent } from "react";
-import { useLocation } from "react-router-dom";
-import useAuth from "../../types/useAuth";
-import { ORDER_UPDATED_EVENT, orderService } from "../../services/orderService";
-import type { OrderStatus, ShopOrder } from "../../services/orderService";
 import "../../css/BuyPage.css";
 
 type OrderTab =
   | "all"
-  | "awaiting-confirmation"
-  | "awaiting-pickup"
+  | "awaiting-payment"
+  | "awaiting-shipment"
   | "shipping"
-  | "delivered"
-  | "cancelled"
   | "refund"
+  | "unreviewed"
   | "reviewed";
 
 interface OrderFilters {
@@ -26,20 +21,13 @@ interface OrderFilters {
   maxPrice: string;
 }
 
-interface OrderRow {
-  order: ShopOrder;
-  item: ShopOrder["items"][number];
-  statusTab: OrderTab;
-}
-
 const orderTabs: { id: OrderTab; label: string }[] = [
   { id: "all", label: "Tất cả" },
-  { id: "awaiting-confirmation", label: "Chờ xác nhận" },
-  { id: "awaiting-pickup", label: "Chờ lấy hàng" },
+  { id: "awaiting-payment", label: "Chờ thanh toán" },
+  { id: "awaiting-shipment", label: "Chờ vận chuyển" },
   { id: "shipping", label: "Chờ giao hàng" },
-  { id: "delivered", label: "Đã giao" },
-  { id: "cancelled", label: "Đã hủy" },
   { id: "refund", label: "Yêu cầu hoàn tiền" },
+  { id: "unreviewed", label: "Chưa đánh giá" },
   { id: "reviewed", label: "Đã đánh giá" },
 ];
 
@@ -53,72 +41,10 @@ const initialFilters: OrderFilters = {
   maxPrice: "",
 };
 
-const CANCELLATION_REASONS = [
-  "Tôi đổi ý, không muốn mua nữa",
-  "Đặt nhầm sản phẩm hoặc số lượng",
-  "Tìm được sản phẩm khác phù hợp hơn",
-  "Thời gian giao hàng lâu",
-  "Lý do khác",
-];
-
-const getOrderTab = (order: ShopOrder): OrderTab => {
-  if (order.status === "cancelled") return "cancelled";
-  if (order.status === "shipping") return "shipping";
-  if (order.status === "completed") return "delivered";
-  if (order.status === "processing") return "awaiting-pickup";
-  return "awaiting-confirmation";
-};
-
-const getStatusLabel = (status: OrderStatus) => {
-  const labels: Record<OrderStatus, string> = {
-    pending: "Chờ xác nhận",
-    processing: "Chờ lấy hàng",
-    shipping: "Chờ giao hàng",
-    completed: "Đã giao",
-    cancelled: "Đã hủy",
-  };
-  return labels[status];
-};
-
-const formatVnd = (amount: number) => `${amount.toLocaleString("vi-VN")} ₫`;
-
-const toLocalDateInput = (dateString: string) => {
-  const date = new Date(dateString);
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${date.getFullYear()}-${month}-${day}`;
-};
-
 export default function BuyPage() {
-  const { user } = useAuth();
-  const location = useLocation();
-  const routeState = location.state as { justPlacedOrderId?: string } | null;
-  const justPlacedOrderId = routeState?.justPlacedOrderId;
-  const [orders, setOrders] = useState<ShopOrder[]>([]);
-  const [activeTab, setActiveTab] = useState<OrderTab>(() =>
-    justPlacedOrderId ? "awaiting-confirmation" : "all",
-  );
+  const [activeTab, setActiveTab] = useState<OrderTab>("all");
   const [filters, setFilters] = useState<OrderFilters>(initialFilters);
-  const [appliedFilters, setAppliedFilters] = useState<OrderFilters>(initialFilters);
   const [hasSearched, setHasSearched] = useState(false);
-  const [cancelingOrderId, setCancelingOrderId] = useState<string | null>(null);
-  const [cancellationReason, setCancellationReason] = useState("");
-  const [cancellationNote, setCancellationNote] = useState("");
-  const [selectedOrder, setSelectedOrder] = useState<ShopOrder | null>(null);
-
-  useEffect(() => {
-    const loadOrders = () => {
-      setOrders(user?.email ? orderService.getByUserEmail(user.email) : []);
-    };
-
-    loadOrders();
-    window.addEventListener("storage", loadOrders);
-    window.addEventListener(ORDER_UPDATED_EVENT, loadOrders);
-    return () => {
-      window.removeEventListener("storage", loadOrders);
-      window.removeEventListener(ORDER_UPDATED_EVENT, loadOrders);
-    };
-  }, [user?.email]);
 
   const updateFilter = (key: keyof OrderFilters, value: string) => {
     setFilters((current) => ({ ...current, [key]: value }));
@@ -126,91 +52,16 @@ export default function BuyPage() {
 
   const handleSearch = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setAppliedFilters(filters);
     setHasSearched(true);
   };
 
   const clearFilters = () => {
     setFilters(initialFilters);
-    setAppliedFilters(initialFilters);
     setHasSearched(false);
-    setActiveTab("all");
   };
-
-  const openCancellationDialog = (orderId: string) => {
-    setCancelingOrderId(orderId);
-    setCancellationReason("");
-    setCancellationNote("");
-  };
-
-  const closeCancellationDialog = () => {
-    setCancelingOrderId(null);
-    setCancellationReason("");
-    setCancellationNote("");
-  };
-
-  const handleCancelOrder = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (!cancelingOrderId || !cancellationReason) return;
-
-    const reason = cancellationReason === "Lý do khác"
-      ? cancellationNote.trim()
-      : cancellationReason;
-    if (!reason) return;
-
-    const updatedOrders = orderService.cancel(cancelingOrderId, reason);
-    setOrders(user?.email
-      ? updatedOrders.filter((order) => order.userEmail.toLowerCase() === user.email?.toLowerCase())
-      : []);
-    setActiveTab("cancelled");
-    setFilters(initialFilters);
-    setAppliedFilters(initialFilters);
-    setHasSearched(false);
-    closeCancellationDialog();
-  };
-
-  const rows: OrderRow[] = orders.flatMap((order) =>
-    order.items.map((item) => ({ order, item, statusTab: getOrderTab(order) })),
-  );
-
-  const visibleRows = rows.filter(({ order, item, statusTab }) => {
-    const rowTotal = item.unitPrice * item.quantity + item.additionalServiceFee;
-    const keyword = appliedFilters.keyword.trim().toLocaleLowerCase("vi");
-    const matchesTab = activeTab === "all" || statusTab === activeTab;
-    const matchesKeyword =
-      !keyword || `${order.id} ${item.name}`.toLocaleLowerCase("vi").includes(keyword);
-    const matchesDate =
-      !appliedFilters.date || toLocalDateInput(order.createdAt) === appliedFilters.date;
-    const matchesPayment =
-      appliedFilters.payment === "all" ||
-      (appliedFilters.payment === "bank" && order.paymentMethod === "Chuyển khoản") ||
-      (appliedFilters.payment === "cod" && order.paymentMethod === "Thanh toán khi nhận hàng");
-    const matchesSeller =
-      !appliedFilters.seller.trim() ||
-      item.shopName.toLocaleLowerCase("vi").includes(appliedFilters.seller.trim().toLocaleLowerCase("vi"));
-    const matchesStatus =
-      appliedFilters.status === "all" || statusTab === appliedFilters.status;
-    const matchesMinPrice =
-      !appliedFilters.minPrice || rowTotal >= Number(appliedFilters.minPrice);
-    const matchesMaxPrice =
-      !appliedFilters.maxPrice || rowTotal <= Number(appliedFilters.maxPrice);
-
-    return (
-      matchesTab &&
-      matchesKeyword &&
-      matchesDate &&
-      matchesPayment &&
-      matchesSeller &&
-      matchesStatus &&
-      matchesMinPrice &&
-      matchesMaxPrice
-    );
-  });
-
-  const justPlacedOrder = orders.find((order) => order.id === justPlacedOrderId);
 
   return (
-    <main className="buy-page">
+    <div className="buy-page">
       <nav className="buy-tabs" aria-label="Trạng thái đơn hàng">
         {orderTabs.map((tab) => (
           <button
@@ -226,13 +77,6 @@ export default function BuyPage() {
           </button>
         ))}
       </nav>
-
-      {justPlacedOrder?.paymentStatus === "paid" && (
-        <div className="buy-payment-success" role="status">
-          <i className="bi bi-check-circle-fill" aria-hidden="true" />
-          Thanh toán thành công. Đơn hàng #{justPlacedOrder.id} đã được ghi nhận.
-        </div>
-      )}
 
       <form className="buy-filters" onSubmit={handleSearch}>
         <label className="buy-filter-field">
@@ -330,194 +174,21 @@ export default function BuyPage() {
                 <th>Tổng số tiền</th>
                 <th>Người bán</th>
                 <th>Trạng thái đơn hàng</th>
-                <th>Thao tác</th>
+                <th>Thao tác giao dịch</th>
               </tr>
             </thead>
             <tbody>
-              {visibleRows.map(({ order, item }) => (
-                <tr key={`${order.id}-${item.productId}`}>
-                  <td>
-                    <div className="buy-product-cell">
-                      {item.image ? <img src={item.image} alt="" /> : <i className="bi bi-image" aria-hidden="true" />}
-                      <div>
-                        <strong>{item.name}</strong>
-                        <span>#{order.id}</span>
-                      </div>
-                    </div>
-                  </td>
-                  <td>{formatVnd(item.unitPrice)}</td>
-                  <td>{item.quantity}</td>
-                  <td>{formatVnd(item.unitPrice * item.quantity + item.additionalServiceFee)}</td>
-                  <td>{item.shopName || "	Truyện anime Shop"}</td>
-                  <td>
-                    <span className={`buy-order-status buy-order-status-${order.status}`}>
-                      {getStatusLabel(order.status)}
-                    </span>
-                  </td>
-                  <td>
-                    {order.status === "cancelled" ? (
-                      <button
-                        type="button"
-                        className="buy-order-action buy-order-action-details"
-                        onClick={() => setSelectedOrder(order)}
-                      >
-                        Chi tiết đơn hủy
-                      </button>
-                    ) : order.status === "pending" || order.status === "processing" ? (
-                      <button
-                        type="button"
-                        className="buy-order-action"
-                        onClick={() => openCancellationDialog(order.id)}
-                      >
-                        Hủy đơn hàng
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        className="buy-order-action buy-order-action-details"
-                        onClick={() => setSelectedOrder(order)}
-                      >
-                        Chi tiết
-                      </button>
-                    )}
-                  </td>
-                </tr>
-              ))}
-              {visibleRows.length === 0 && (
-                <tr>
-                  <td colSpan={7} className="buy-empty-state">
-                    {orders.length === 0
-                      ? "Bạn chưa có đơn hàng."
-                      : hasSearched || activeTab !== "all"
-                        ? "Không tìm thấy đơn hàng phù hợp."
-                        : "Bạn chưa có đơn hàng trong mục này."}
-                  </td>
-                </tr>
-              )}
+              <tr>
+                <td colSpan={7} className="buy-empty-state">
+                  {hasSearched
+                    ? "Không tìm thấy đơn hàng phù hợp."
+                    : "Bạn chưa có đơn hàng."}
+                </td>
+              </tr>
             </tbody>
           </table>
         </div>
       </section>
-
-      {cancelingOrderId && (
-        <div
-          className="buy-modal-backdrop"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) closeCancellationDialog();
-          }}
-        >
-          <section
-            className="buy-dialog"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="cancel-order-title"
-          >
-            <button
-              type="button"
-              className="buy-dialog-close"
-              aria-label="Đóng"
-              onClick={closeCancellationDialog}
-            >
-              <i className="bi bi-x-lg" aria-hidden="true" />
-            </button>
-            <h2 id="cancel-order-title">Hủy đơn hàng</h2>
-            <p>Vui lòng cho biết lý do bạn muốn hủy đơn #{cancelingOrderId}.</p>
-
-            <form onSubmit={handleCancelOrder}>
-              <label className="buy-dialog-field">
-                <span>Lý do hủy</span>
-                <select
-                  value={cancellationReason}
-                  onChange={(event) => setCancellationReason(event.target.value)}
-                  required
-                >
-                  <option value="">Chọn lý do</option>
-                  {CANCELLATION_REASONS.map((reason) => (
-                    <option key={reason} value={reason}>{reason}</option>
-                  ))}
-                </select>
-              </label>
-
-              {cancellationReason === "Lý do khác" && (
-                <label className="buy-dialog-field">
-                  <span>Mô tả lý do</span>
-                  <textarea
-                    value={cancellationNote}
-                    onChange={(event) => setCancellationNote(event.target.value)}
-                    placeholder="Nhập lý do của bạn"
-                    rows={3}
-                    required
-                  />
-                </label>
-              )}
-
-              <div className="buy-dialog-actions">
-                <button type="button" className="buy-dialog-secondary" onClick={closeCancellationDialog}>
-                  Quay lại
-                </button>
-                <button
-                  type="submit"
-                  className="buy-dialog-primary"
-                  disabled={!cancellationReason || (cancellationReason === "Lý do khác" && !cancellationNote.trim())}
-                >
-                  Xác nhận hủy
-                </button>
-              </div>
-            </form>
-          </section>
-        </div>
-      )}
-
-      {selectedOrder && (
-        <div
-          className="buy-modal-backdrop"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setSelectedOrder(null);
-          }}
-        >
-          <section
-            className="buy-dialog buy-order-dialog"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="order-detail-title"
-          >
-            <button
-              type="button"
-              className="buy-dialog-close"
-              aria-label="Đóng"
-              onClick={() => setSelectedOrder(null)}
-            >
-              <i className="bi bi-x-lg" aria-hidden="true" />
-            </button>
-            <h2 id="order-detail-title">
-              {selectedOrder.status === "cancelled" ? "Chi tiết đơn hủy" : "Chi tiết đơn hàng"}
-            </h2>
-            <dl className="buy-order-detail-list">
-              <div><dt>Mã đơn hàng</dt><dd>#{selectedOrder.id}</dd></div>
-              <div><dt>Trạng thái</dt><dd>{getStatusLabel(selectedOrder.status)}</dd></div>
-              <div><dt>Thanh toán</dt><dd>{selectedOrder.paymentMethod}</dd></div>
-              <div><dt>Tổng tiền</dt><dd>{formatVnd(selectedOrder.total)}</dd></div>
-              {selectedOrder.cancellationReason && (
-                <div><dt>Lý do hủy</dt><dd>{selectedOrder.cancellationReason}</dd></div>
-              )}
-            </dl>
-            <div className="buy-dialog-products">
-              {selectedOrder.items.map((item) => (
-                <div className="buy-dialog-product" key={`${selectedOrder.id}-${item.productId}`}>
-                  {item.image ? <img src={item.image} alt="" /> : <i className="bi bi-image" aria-hidden="true" />}
-                  <span>{item.name} × {item.quantity}</span>
-                  <strong>{formatVnd(item.unitPrice * item.quantity + item.additionalServiceFee)}</strong>
-                </div>
-              ))}
-            </div>
-            <div className="buy-dialog-actions">
-              <button type="button" className="buy-dialog-primary" onClick={() => setSelectedOrder(null)}>
-                Đóng
-              </button>
-            </div>
-          </section>
-        </div>
-      )}
-    </main>
+    </div>
   );
 }

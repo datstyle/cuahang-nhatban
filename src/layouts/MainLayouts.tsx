@@ -5,6 +5,7 @@ import TopBar from "../components/menu/Topbar";
 import { categoryService } from "../services/categoryService";
 import type { Category, Lang } from "../types";
 import "../css/MainLayout.css";
+import useLanguage from "../hooks/useLanguage";
 
 export interface StorefrontContext {
   language: Lang;
@@ -13,7 +14,7 @@ export interface StorefrontContext {
 }
 
 export default function MainLayout() {
-  const [language, setLanguage] = useState<Lang>("vi");
+  const { language } = useLanguage();
   const [categories, setCategories] = useState<Category[]>([]);
   const [categoryError, setCategoryError] = useState("");
 
@@ -39,12 +40,7 @@ export default function MainLayout() {
   return (
     <>
       <Sidebar />
-      <TopBar 
-        language={language} 
-        setLanguage={setLanguage} 
-        categories={categories}
-      />
-
+      <TopBar categories={categories} />
       <main className="main-content with-topbar">
         <Outlet context={storefront} />
       </main>

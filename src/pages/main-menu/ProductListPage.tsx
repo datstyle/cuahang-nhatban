@@ -5,6 +5,11 @@ import type { Product } from "../../types";
 import { ProductService } from "../../services/productService";
 import { getCategoryLabel, getProductDisplay } from "../../utils/localize";
 import "../../css/ProductList.css";
+import Loading from "../../components/Loading";
+import ErrorMessage from "../../components/ErrorMessage";
+import EmptyState from "../../components/EmptyState";
+import useLanguage from "../../hooks/useLanguage";
+import type { TranslationKey } from "../../i18n/translations";
 
 export default function ProductListPage() {
   const {
@@ -17,7 +22,7 @@ export default function ProductListPage() {
   const selectedCategoryName = searchParams.get("categoryName")?.trim().toLowerCase() ?? "";
   const [products, setProducts] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [error, setError] = useState<TranslationKey | "">("");
   const [reloadKey, setReloadKey] = useState(0);
   const filteredProducts = products.filter((product) =>
     (!searchTerm || [product.name, product.nameEn, product.nameJa].some(
@@ -27,19 +32,21 @@ export default function ProductListPage() {
       product.category.trim().toLowerCase() === selectedCategoryId ||
       product.category.trim().toLowerCase() === selectedCategoryName),
   );
-
+  const { t } = useLanguage();
+  
   useEffect(() => {
     let isActive = true;
 
     const loadProducts = async () => {
       setIsLoading(true);
       setError("");
-
+      
       try {
         const data = await ProductService.getAll();
         if (isActive) setProducts(Array.isArray(data) ? data : []);
-      } catch {
-        if (isActive) setError("Không tải được danh sách sản phẩm. Vui lòng thử lại.");
+      } catch (requestError) {
+        console.error(requestError);
+        if (isActive) setError("products.loadError");
       } finally {
         if (isActive) setIsLoading(false);
       }
@@ -54,34 +61,26 @@ export default function ProductListPage() {
 
   return (
     <section className="container py-4" id="products">
-      <h2 className="h3 mb-4">Sản phẩm</h2>
+      <h2 className="h3 mb-4">{t("products.title")}</h2>
 
-      {isLoading && (
-        <div className="py-5 text-center" role="status">
-          <div className="spinner-border text-danger" aria-hidden="true" />
-          <p className="mt-3 mb-0">Đang tải sản phẩm...</p>
-        </div>
-      )}
+      {isLoading && <Loading message={t("products.loading")} />}
 
       {!isLoading && error && (
-        <div className="alert alert-danger" role="alert">
-          <p className="mb-2">{error}</p>
-          <button
-            type="button"
-            className="btn btn-outline-danger btn-sm"
-            onClick={() => setReloadKey((key) => key + 1)}
-          >
-            Thử lại
-          </button>
-        </div>
+        <ErrorMessage message={t(error)} onRetry={() => setReloadKey((key) => key + 1)} />
       )}
 
       {!isLoading && !error && filteredProducts.length === 0 && (
-        <div className="alert alert-light border text-center py-5">
-          {searchTerm || selectedCategoryId
-            ? "Không tìm thấy sản phẩm phù hợp."
-            : "Chưa có sản phẩm nào."}
-        </div>
+        <EmptyState
+          message={
+            searchTerm || selectedCategoryId ? t("products.noMatch") : t("products.none")
+          }
+        >
+          {(searchTerm || selectedCategoryId) && (
+            <Link to="/#products" className="btn btn-outline-danger btn-sm">
+              {t("products.seeAll")}
+            </Link>
+          )}
+        </EmptyState>
       )}
 
       {!isLoading && !error && filteredProducts.length > 0 && (
@@ -103,7 +102,7 @@ export default function ProductListPage() {
                   ) : (
                     <div
                       className="product-card-image-placeholder d-flex align-items-center justify-content-center bg-light text-secondary"
-                      aria-label="Chưa có ảnh sản phẩm"
+                      aria-label={t("products.noImage")}
                     >
                       <i className="bi bi-image fs-1" aria-hidden="true" />
                     </div>
@@ -112,7 +111,7 @@ export default function ProductListPage() {
                     <span className="small text-secondary product-card-category">
                       {getCategoryLabel(product.category, categories, language)}
                     </span>
-                    <h2 className="h6 mt-2 product-card-title">{display.name}</h2>
+                    <h3 className="h6 mt-2 product-card-title">{display.name}</h3>
                     <p className="fw-bold text-danger product-card-price">
                       {display.price}
                     </p>

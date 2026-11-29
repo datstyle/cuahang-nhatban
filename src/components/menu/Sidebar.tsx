@@ -1,21 +1,25 @@
 import { NavLink } from "react-router-dom";
+import useLanguage from "../../hooks/useLanguage";
+import type { TranslationKey } from "../../i18n/translations";
 
 interface SidebarItem {
-  label: string;
+  labelKey: TranslationKey;
   icon: string;
   to: string;
 }
 
 const menuItems: SidebarItem[] = [
-  { label: "Trang chủ", icon: "bi-house", to: "/" },
-  { label: "Mua hàng", icon: "bi-bag", to: "/products" },
-  { label: "Giỏ hàng", icon: "bi-box-seam", to: "/cart" },
-  { label: "Giới thiệu", icon: "bi-person-vcard", to: "/about" },
-  { label: "Tin tức", icon: "bi-globe-asia-australia", to: "/news" },
-  { label: "Phản hồi", icon: "bi-exclamation-circle", to: "/feedback" },
+  { labelKey: "nav.home", icon: "bi-house", to: "/" },
+  { labelKey: "nav.buy", icon: "bi-bag", to: "/orders" },
+  { labelKey: "nav.cart", icon: "bi-box-seam", to: "/cart" },
+  { labelKey: "nav.about", icon: "bi-person-vcard", to: "/about" },
+  { labelKey: "nav.news", icon: "bi-globe-asia-australia", to: "/news" },
+  { labelKey: "nav.feedback", icon: "bi-exclamation-circle", to: "/feedback" },
 ];
 
 export default function Sidebar() {
+  const { t } = useLanguage();
+
   return (
     <aside className="sidebar">
       <div className="sidebar-logo">
@@ -24,9 +28,9 @@ export default function Sidebar() {
         Shop
       </div>
 
-      {menuItems.map(({ label, icon, to }) => (
+      {menuItems.map(({ labelKey, icon, to }) => (
         <NavLink
-          key={label}
+          key={to}
           to={to}
           end={to === "/"}
           data-sound-hover="true"
@@ -34,7 +38,7 @@ export default function Sidebar() {
           className={({ isActive }) => `side-item${isActive ? " active" : ""}`}
         >
           <i className={`bi ${icon}`} aria-hidden="true" />
-          <span>{label}</span>
+          <span>{t(labelKey)}</span>
         </NavLink>
       ))}
     </aside>
