@@ -7,6 +7,8 @@ import { ProductService } from "../../services/productService";
 import { getCategoryLabel, getProductDisplay } from "../../utils/localize";
 import useCart from "../../hooks/useCart";
 import useToast from "../../types/useToast";
+import Loading from "../../components/Loading";
+import ErrorMessage from "../../components/ErrorMessage";
 
 export default function ProductDetailPage() {
   const { language, categories } = useOutletContext<StorefrontContext>();
@@ -63,26 +65,13 @@ const { showToast } = useToast();
         ← Quay lại danh sách
       </Link>
 
-      {isLoading && (
-        <div className="py-5 text-center" role="status">
-          <div className="spinner-border text-danger" aria-hidden="true" />
-          <p className="mt-3 mb-0">Đang tải thông tin sản phẩm...</p>
-        </div>
-      )}
+      {isLoading && <Loading message="Đang tải thông tin sản phẩm..." />}
 
       {!isLoading && error && (
-        <div className="alert alert-danger" role="alert">
-          <p className="mb-2">{error}</p>
-          {id && (
-            <button
-              type="button"
-              className="btn btn-outline-danger btn-sm"
-              onClick={() => setReloadKey((key) => key + 1)}
-            >
-              Thử lại
-            </button>
-          )}
-        </div>
+        <ErrorMessage
+          message={error}
+          onRetry={id ? () => setReloadKey((key) => key + 1) : undefined}
+        />
       )}
 
       {!isLoading && !error && product && display && (

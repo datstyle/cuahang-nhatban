@@ -9,19 +9,22 @@ import { ProductSoundProvider } from "./context/ProductSoundProvider";
 import App from "./App";
 import ToastProvider from "./context/ToastProvider";
 import CartProvider from "./context/CartProvider";
+import LanguageProvider from "./context/LanguageProvider"
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <BrowserRouter>
-      <AuthProvider>
-        <ProductSoundProvider>
-          <ToastProvider>
-            <CartProvider>
-              <App />
-            </CartProvider>
-          </ToastProvider>
-        </ProductSoundProvider>
-      </AuthProvider>
+      <LanguageProvider>
+        <AuthProvider>
+          <ProductSoundProvider>
+            <ToastProvider>
+              <CartProvider>
+                <App />
+              </CartProvider>
+            </ToastProvider>
+          </ProductSoundProvider>
+        </AuthProvider>
+      </LanguageProvider>
     </BrowserRouter>
   </StrictMode>,
 );

@@ -18,6 +18,7 @@ import AdminSectionPage from "./pages/admin/AdminSectionPage";
 import AdminProductsPage from "./pages/admin/AdminProductsPage";
 import BuyPage from "./pages/main-menu/BuyPage";
 import AddProductPage from "./pages/admin/AddProductPage";
+import LanguageProvider from "./context/LanguageProvider"
 
 function App() {
   return (

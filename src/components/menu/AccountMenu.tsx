@@ -2,37 +2,27 @@ import { useCallback, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import useClickOutside from "./useClickOutside";
 import useAuth from "../../types/useAuth";
+import useLanguage from "../../hooks/useLanguage";
+import type { TranslationKey } from "../../i18n/translations";
 
 interface MenuItem {
-  label: string;
+  labelKey: TranslationKey;
   icon: string;
   to: string;
   red?: boolean;
 }
 
 const ADMIN_ITEMS: MenuItem[] = [
-  {
-    label: "Trang Quản Lý Admin",
-    icon: "bi-person-gear",
-    to: "/admin",
-    red: true,
-  },
-  {
-    label: "Quản Lý Sản Phẩm",
-    icon: "bi-boxes",
-    to: "/admin/products",
-  },
+  { labelKey: "account.adminHome", icon: "bi-person-gear", to: "/admin", red: true },
+  { labelKey: "account.adminProducts", icon: "bi-boxes", to: "/admin/products" },
 ];
 
 const USER_ITEMS: MenuItem[] = [
-  { label: "Hồ sơ của tôi", icon: "bi-person-vcard", to: "/profile" },
-  { label: "Giỏ hàng của tôi", icon: "bi-cart-fill", to: "/cart" },
-  {
-    label: "Lịch sử mua hàng",
-    icon: "bi-clipboard-check-fill",
-    to: "/orders",
-  },
+  { labelKey: "account.profile", icon: "bi-person-vcard", to: "/profile" },
+  { labelKey: "account.cart", icon: "bi-cart-fill", to: "/cart" },
+  { labelKey: "account.orders", icon: "bi-clipboard-check-fill", to: "/orders" },
 ];
+
 
 
 export default function AccountMenu() {
@@ -57,6 +47,8 @@ export default function AccountMenu() {
   };
 
   const menuGroups: MenuItem[][] = [];
+
+  const { t } = useLanguage();
 
   if (user?.role === "admin") {
     menuGroups.push(ADMIN_ITEMS);
@@ -96,7 +88,7 @@ export default function AccountMenu() {
                   onClick={() => handleNavigate(item.to)}
                 >
                   <i className={`bi ${item.icon}`} />
-                  <span>{item.label}</span>
+                  <span>{t(item.labelKey)}</span>
                 </button>
               ))}
               <div className="account-divider" />
@@ -111,7 +103,7 @@ export default function AccountMenu() {
             onClick={handleLogout}
           >
             <i className="bi bi-box-arrow-right" />
-            <span>Đăng xuất</span>
+            <span>{t("account.logout")}</span>
           </button>
         </div>
       )}

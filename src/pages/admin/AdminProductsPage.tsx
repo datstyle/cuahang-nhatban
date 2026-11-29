@@ -2,6 +2,10 @@ import { useEffect, useState } from "react";
 import type { Product } from "../../types";
 import { ProductService } from "../../services/productService";
 import { getStatus } from "../../utils/productStatus";
+import Loading from "../../components/Loading";
+import ErrorMessage from "../../components/ErrorMessage";
+import { getErrorMessage } from "../../utils/errors";
+
 type ProductFilter =
   | "all"
   | "pending"
@@ -27,6 +31,13 @@ export default function AdminProductsPage() {
   const [activeFilter, setActiveFilter] = useState<ProductFilter>("all");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
+  
+  const handleRetry = () => {
+    setError("");
+    setLoading(true);
+    setReloadKey((key) => key + 1);
+  };
 
   useEffect(() => {
     let isMounted = true;
@@ -35,8 +46,9 @@ export default function AdminProductsPage() {
       .then((data) => {
         if (isMounted) setProducts(data);
       })
-      .catch(() => {
-        if (isMounted) setError("Không tải được danh sách sản phẩm.");
+      .catch((requestError) => {
+        console.error(requestError);
+        if (isMounted) setError(getErrorMessage(requestError, "Không tải được danh sách sản phẩm."));
       })
       .finally(() => {
         if (isMounted) setLoading(false);
@@ -45,7 +57,7 @@ export default function AdminProductsPage() {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [reloadKey]);
 
   const visibleProducts = products.filter((product) => {
     switch (activeFilter) {
@@ -125,17 +137,27 @@ export default function AdminProductsPage() {
               );
             })}
 
-            {!loading && visibleProducts.length === 0 && (
+            {loading && (
               <tr>
-                <td className="admin-empty" colSpan={7}>
-                  {error || "Chưa có sản phẩm trong mục này."}
+                <td colSpan={7} className="p-0">
+                  <Loading message="Đang tải sản phẩm..." />
                 </td>
               </tr>
             )}
 
-            {loading && (
+            {!loading && error && (
               <tr>
-                <td className="admin-empty" colSpan={7}>Đang tải sản phẩm...</td>
+                <td colSpan={7} className="p-3">
+                  <ErrorMessage message={error} onRetry={handleRetry} retryLabel="Thử lại" />
+                </td>
+              </tr>
+            )}
+
+            {!loading && !error && visibleProducts.length === 0 && (
+              <tr>
+                <td className="admin-empty" colSpan={7}>
+                  Chưa có sản phẩm trong mục này.
+                </td>
               </tr>
             )}
           </tbody>

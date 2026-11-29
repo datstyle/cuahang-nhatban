@@ -7,22 +7,20 @@ import TopBarButton from "./TopBarButton";
 import "../../css/Topbar.css";
 import ChatMenu from "../Chat/ChatMenu";
 import AccountMenu from "./AccountMenu";
+import useLanguage from "../../hooks/useLanguage";
 import type { Lang } from "../../types";
 
-interface TopBarProps {
-  language: Lang;
-  setLanguage: (language: Lang) => void;
-}
+const languageOptions: { code: Lang; label: string }[] = [
+  { code: "vi", label: "Tiếng Việt" },
+  { code: "en", label: "English" },
+  { code: "ja", label: "日本語" },
+];
 
-export default function TopBar({ language, setLanguage }: TopBarProps) {
+export default function TopBar() {
   const navigate = useNavigate();
+  const { language, setLanguage, t } = useLanguage();
   const [isLanguageMenuOpen, setIsLanguageMenuOpen] = useState(false);
   const languageMenuRef = useRef<HTMLDivElement>(null);
-  const languageLabels = {
-    vi: "Tiếng Việt",
-    en: "English",
-    ja: "日本語",
-  };
 
   useClickOutside(languageMenuRef, () => setIsLanguageMenuOpen(false));
 
@@ -31,7 +29,7 @@ export default function TopBar({ language, setLanguage }: TopBarProps) {
       <SearchBox />
       <NavLink to="/cart" className="top-item" data-sound-hover="true" data-sound-click="true">
         <i className="bi bi-cart" />
-        <span>Giỏ hàng</span>
+        <span>{t("nav.cart")}</span>
       </NavLink>
       <NotifyMenu />
       <ChatMenu />
@@ -45,54 +43,33 @@ export default function TopBar({ language, setLanguage }: TopBarProps) {
           onClick={() => setIsLanguageMenuOpen((isOpen) => !isOpen)}
         >
           <i className="bi bi-translate" />
-          <span>{languageLabels[language]}</span>
+          <span>{languageOptions.find((option) => option.code === language)?.label}</span>
           <i className="bi bi-chevron-down language-chevron" />
         </button>
 
         {isLanguageMenuOpen && (
           <div className="language-dropdown">
-            <button
-              type="button"
-              className={language === "vi" ? "selected" : ""}
-              data-sound-hover="true"
-              data-sound-click="true"
-              onClick={() => {
-                setLanguage("vi");
-                setIsLanguageMenuOpen(false);
-              }}
-            >
-              Tiếng Việt
-            </button>
-            <button
-              type="button"
-              className={language === "en" ? "selected" : ""}
-              data-sound-hover="true"
-              data-sound-click="true"
-              onClick={() => {
-                setLanguage("en");
-                setIsLanguageMenuOpen(false);
-              }}
-            >
-              English
-            </button>
-            <button
-              type="button"
-              className={language === "ja" ? "selected" : ""}
-              data-sound-hover="true"
-              data-sound-click="true"
-              onClick={() => {
-                setLanguage("ja");
-                setIsLanguageMenuOpen(false);
-              }}
-            >
-              日本語
-            </button>
+            {languageOptions.map((option) => (
+              <button
+                key={option.code}
+                type="button"
+                className={language === option.code ? "selected" : ""}
+                data-sound-hover="true"
+                data-sound-click="true"
+                onClick={() => {
+                  setLanguage(option.code);
+                  setIsLanguageMenuOpen(false);
+                }}
+              >
+                {option.label}
+              </button>
+            ))}
           </div>
         )}
       </div>
       <TopBarButton
         icon="bi-gear"
-        label="Cài đặt"
+        label={t("nav.settings")}
         onClick={() => navigate("/settings")}
       />
       <AccountMenu />
