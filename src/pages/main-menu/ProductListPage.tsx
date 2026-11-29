@@ -6,29 +6,64 @@ import { ProductService } from "../../services/productService";
 import { getCategoryLabel, getProductDisplay } from "../../utils/localize";
 import "../../css/ProductList.css";
 
+const normalizeSearchText = (value: string) =>
+  value
+    .toLocaleLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d");
+
 export default function ProductListPage() {
   const {
     language,
     categories,
   } = useOutletContext<StorefrontContext>();
   const [searchParams] = useSearchParams();
-  const searchTerm = searchParams.get("search")?.trim().toLowerCase() ?? "";
+  const searchTerm = searchParams.get("search")?.trim() ?? "";
+  const normalizedSearchTerm = normalizeSearchText(searchTerm);
   const selectedCategoryId = searchParams.get("category")?.trim().toLowerCase() ?? "";
   const selectedCategoryName = searchParams.get("categoryName")?.trim().toLowerCase() ?? "";
   const [products, setProducts] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
-  const filteredProducts = products.filter((product) =>
-    product.status !== "pending" &&
-    product.status !== "hidden" &&
-    (!searchTerm || [product.name, product.nameEn, product.nameJa].some(
-      (name) => name?.toLowerCase().includes(searchTerm),
-    )) &&
-    (!selectedCategoryId ||
-      product.category.trim().toLowerCase() === selectedCategoryId ||
-      product.category.trim().toLowerCase() === selectedCategoryName),
-  );
+  const filteredProducts = products.filter((product) => {
+    const category = categories.find((item) =>
+      [item.id, item.name, item.nameEn, item.nameJa].some(
+        (value) => value?.trim().toLocaleLowerCase() === product.category.trim().toLocaleLowerCase(),
+      ),
+    );
+    const searchFields = [
+      product.name,
+      product.nameEn,
+      product.nameJa,
+      product.description,
+      product.descriptionEn,
+      product.descriptionJa,
+      product.category,
+      category?.name,
+      category?.nameEn,
+      category?.nameJa,
+      getCategoryLabel(product.category, categories, language),
+    ];
+    const matchesSearch = !searchTerm || searchFields.some((value) => {
+      if (!value) return false;
+
+      return (
+        value.toLocaleLowerCase().includes(searchTerm.toLocaleLowerCase()) ||
+        normalizeSearchText(value).includes(normalizedSearchTerm)
+      );
+    });
+
+    return (
+      product.status !== "pending" &&
+      product.status !== "hidden" &&
+      matchesSearch &&
+      (!selectedCategoryId ||
+        product.category.trim().toLowerCase() === selectedCategoryId ||
+        product.category.trim().toLowerCase() === selectedCategoryName)
+    );
+  });
 
   useEffect(() => {
     let isActive = true;

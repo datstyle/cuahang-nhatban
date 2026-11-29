@@ -74,6 +74,55 @@ const PRODUCT_DETAIL_COPY: Record<
   },
 };
 
+const PRODUCT_STATUS_COPY: Record<
+  Lang,
+  {
+    conditionLabel: string;
+    condition: string;
+    availabilityLabel: string;
+    inStock: string;
+    outOfStock: string;
+    taxLabel: string;
+    taxUnknown: string;
+    domesticShippingLabel: string;
+    free: string;
+  }
+> = {
+  vi: {
+    conditionLabel: "Tình trạng sản phẩm",
+    condition: "Mới",
+    availabilityLabel: "Tình trạng hàng",
+    inStock: "Còn hàng",
+    outOfStock: "Hết hàng",
+    taxLabel: "Thuế tại nội địa",
+    taxUnknown: "Chưa xác định",
+    domesticShippingLabel: "Cước vận chuyển nội địa",
+    free: "Miễn phí",
+  },
+  en: {
+    conditionLabel: "Product condition",
+    condition: "New",
+    availabilityLabel: "Availability",
+    inStock: "In stock",
+    outOfStock: "Out of stock",
+    taxLabel: "Domestic tax",
+    taxUnknown: "Not specified",
+    domesticShippingLabel: "Domestic shipping",
+    free: "Free",
+  },
+  ja: {
+    conditionLabel: "商品状態",
+    condition: "新品",
+    availabilityLabel: "在庫状況",
+    inStock: "在庫あり",
+    outOfStock: "在庫切れ",
+    taxLabel: "国内税",
+    taxUnknown: "未設定",
+    domesticShippingLabel: "国内送料",
+    free: "無料",
+  },
+};
+
 const DETAIL_VALUE_TRANSLATIONS: Record<string, Partial<Record<Lang, string>>> = {
   "Phiên bản thông thường": { en: "Standard edition", ja: "通常版" },
   "Ngoài nước": { en: "Imported", ja: "輸入品" },
@@ -114,6 +163,7 @@ export default function ProductDetailPage() {
   const { language, categories } = useOutletContext<StorefrontContext>();
   const { id } = useParams<{ id: string }>();
   const [product, setProduct] = useState<Product | null>(null);
+  const [relatedProducts, setRelatedProducts] = useState<Product[]>([]);
   const [activeMediaIndex, setActiveMediaIndex] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [shippingMethod, setShippingMethod] = useState<ShippingMethod>("standard");
@@ -169,6 +219,45 @@ export default function ProductDetailPage() {
     };
   }, [id, reloadKey]);
 
+  useEffect(() => {
+    let isActive = true;
+
+    if (!product) {
+      setRelatedProducts([]);
+      return () => {
+        isActive = false;
+      };
+    }
+
+    const loadRelatedProducts = async () => {
+      try {
+        const products = await ProductService.getAll();
+        if (!isActive) return;
+
+        const category = product.category.trim().toLocaleLowerCase();
+        setRelatedProducts(
+          products
+            .filter(
+              (item) =>
+                item.id !== product.id &&
+                item.status !== "pending" &&
+                item.status !== "hidden" &&
+                item.category.trim().toLocaleLowerCase() === category,
+            )
+            .slice(0, 6),
+        );
+      } catch {
+        if (isActive) setRelatedProducts([]);
+      }
+    };
+
+    void loadRelatedProducts();
+
+    return () => {
+      isActive = false;
+    };
+  }, [product]);
+
   const display = product && getProductDisplay(product, language);
   const videoSource = product?.video?.trim() ?? "";
   const mediaItems: ProductMedia[] = product
@@ -186,10 +275,11 @@ export default function ProductDetailPage() {
     ? getCategoryLabel(product.category, categories, language)
     : "";
   const shopName = categoryName ? `${categoryName} Shop` : "Japan Shop";
+  const statusCopy = PRODUCT_STATUS_COPY[language];
   const details: { key: ProductDetailKey; value: string | number | undefined }[] = product
     ? [
         { key: "category", value: getLocalizedDetailValue(categoryName, language) },
-        { key: "warehouse", value: getLocalizedDetailValue(product.warehouse, language) },
+        { key: "warehouse", value: getLocalizedDetailValue(product.stock, language) },
         {
           key: "brand",
           value: getLocalizedDetailValue(product.brand, language, product.brandEn, product.brandJa),
@@ -340,9 +430,24 @@ export default function ProductDetailPage() {
 
               <div className="product-detail-price">{display.price}</div>
 
-              <p className="product-detail-stock">
-                Tình trạng: {product.stock > 0 ? `Còn ${product.stock} sản phẩm` : "Hết hàng"}
-              </p>
+              <dl className="product-detail-status-list">
+                <div>
+                  <dt>{statusCopy.conditionLabel}</dt>
+                  <dd>{statusCopy.condition}</dd>
+                </div>
+                <div>
+                  <dt>{statusCopy.availabilityLabel}</dt>
+                  <dd>{product.stock > 0 ? statusCopy.inStock : statusCopy.outOfStock}</dd>
+                </div>
+                <div>
+                  <dt>{statusCopy.taxLabel}</dt>
+                  <dd>{statusCopy.taxUnknown}</dd>
+                </div>
+                <div>
+                  <dt>{statusCopy.domesticShippingLabel}</dt>
+                  <dd>{statusCopy.free}</dd>
+                </div>
+              </dl>
 
               <div className="product-detail-quantity-row">
                 <span>Số lượng</span>
@@ -474,6 +579,40 @@ export default function ProductDetailPage() {
             </div>
             <p className="product-reviews-empty">Sản phẩm chưa có nhận xét nào.</p>
           </section>
+
+          {relatedProducts.length > 0 && (
+            <section className="product-detail-section product-related-section">
+              <h2>
+                {language === "en"
+                  ? "Related products"
+                  : language === "ja"
+                    ? "関連商品"
+                    : "Sản phẩm liên quan"}
+              </h2>
+              <div className="product-related-grid">
+                {relatedProducts.map((relatedProduct) => {
+                  const relatedDisplay = getProductDisplay(relatedProduct, language);
+
+                  return (
+                    <Link
+                      className="product-related-card sound-hover-card"
+                      key={relatedProduct.id}
+                      to={`/products/${relatedProduct.id}`}
+                      data-sound-hover="true"
+                      data-sound-click="true"
+                    >
+                      <img src={relatedProduct.image} alt={relatedDisplay.name} />
+                      <span className="product-related-category">
+                        {getCategoryLabel(relatedProduct.category, categories, language)}
+                      </span>
+                      <strong>{relatedDisplay.name}</strong>
+                      <span className="product-related-price">{relatedDisplay.price}</span>
+                    </Link>
+                  );
+                })}
+              </div>
+            </section>
+          )}
         </>
       )}
 

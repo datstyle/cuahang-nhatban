@@ -1,7 +1,7 @@
 .product-detail-page {
   min-height: calc(100vh - 64px);
   padding: 22px 26px 40px;
-  background: #f5f5f5;
+  background: #f4f4f4;
 }
 
 .product-detail-back {
@@ -147,16 +147,34 @@
 .product-detail-price {
   margin-bottom: 12px;
   padding: 12px 14px;
-  background: #fff6f4;
-  color: #b42318;
+  background: #f5f5f5;
+  color: #ff3045;
   font-size: 1.65rem;
   font-weight: 700;
 }
 
-.product-detail-stock {
-  margin-bottom: 18px;
-  color: #595959;
-  font-size: 0.88rem;
+.product-detail-status-list {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0 18px;
+  font-size: 0.9rem;
+}
+
+.product-detail-status-list > div {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) minmax(100px, 1fr);
+  gap: 12px;
+}
+
+.product-detail-status-list dt {
+  color: #707070;
+  font-weight: 400;
+}
+
+.product-detail-status-list dd {
+  margin: 0;
+  color: #292929;
+  font-weight: 600;
 }
 
 .product-detail-quantity-row {
@@ -214,25 +232,27 @@
 }
 
 .product-detail-actions button {
-  min-height: 42px;
-  padding: 9px 14px;
+  min-height: 46px;
+  padding: 10px 18px;
   border: 1px solid #b42318;
   border-radius: 4px;
-  font-size: 0.9rem;
+  font-size: 0.95rem;
   font-weight: 600;
 }
 
-.product-add-button {
+.product-detail-actions .product-add-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background: #fff3ef;
-  color: #b42318;
+  border-color: #edb500;
+  background: #edb500;
+  color: #fff;
 }
 
 .product-buy-button {
-  background: #b42318;
+  border-color: #bd211a;
+  background: #bd211a;
   color: #fff;
 }
 
@@ -446,7 +466,59 @@
   text-align: center;
 }
 
+.product-related-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 220px));
+  justify-content: center;
+  gap: 14px;
+}
+
+.product-related-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid #e5e5e5;
+  border-radius: 6px;
+  color: #292929;
+  text-decoration: none;
+}
+
+.product-related-card img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+  background: #f8f8f8;
+}
+
+.product-related-category {
+  color: #707070;
+  font-size: 0.78rem;
+}
+
+.product-related-card > strong {
+  display: -webkit-box;
+  min-height: 2.7em;
+  overflow: hidden;
+  font-size: 0.88rem;
+  font-weight: 400;
+  line-height: 1.35;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.product-related-price {
+  color: #ff3045;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
 @media (max-width: 1050px) {
+  .product-related-grid {
+    grid-template-columns: repeat(4, minmax(0, 220px));
+  }
+
   .product-detail-grid {
     grid-template-columns: minmax(220px, 0.85fr) minmax(280px, 1.15fr);
   }
@@ -459,6 +531,10 @@
 }
 
 @media (max-width: 700px) {
+  .product-related-grid {
+    grid-template-columns: repeat(2, minmax(0, 220px));
+  }
+
   .product-detail-page {
     padding: 16px 12px 28px;
   }
@@ -490,5 +566,11 @@
   .product-detail-description-layout {
     grid-template-columns: 1fr;
     gap: 24px;
+  }
+}
+
+@media (max-width: 420px) {
+  .product-related-grid {
+    grid-template-columns: minmax(0, 220px);
   }
 }

@@ -403,7 +403,7 @@ export default function AdminProductsPage() {
     try {
       const images = await Promise.all(
         selectedFiles.map((file) =>
-          imageFileToDataUrl(file, { maxDimension: 320, quality: 0.4 }),
+          imageFileToDataUrl(file, { maxDimension: 1400, quality: 0.85 }),
         ),
       );
       setForm((current) => ({
