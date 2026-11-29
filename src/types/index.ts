@@ -21,6 +21,7 @@ export interface Category {
     name: string;
     nameEn?: string;
     nameJa?: string;
+    icon?: string;
 }
 
 export type Lang = "vi" | "en" | "ja";
@@ -46,4 +47,21 @@ export interface ProductFromData {
     description: string;
     stock: number;
     status?: Product["status"];
+}
+
+export interface BannerSlotData {
+    id: string;
+    images: string[];
+    link: string;
+}
+
+export interface BannerCardData {
+    id: string;
+    title: string;
+    slots: BannerSlotData[];
+}
+
+export interface HomeMedia {
+    banners: BannerCardData[];
+    videoSrc: string;
 }

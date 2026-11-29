@@ -1,0 +1,204 @@
+.home-hero {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 16px 16px 8px;
+}
+
+.home-hero-grid {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr) 260px;
+  gap: 12px;
+  align-items: stretch;
+}
+
+/* Khung danh mục */
+.category-panel,
+.banner-card {
+  background: #fff;
+  border: 1px solid #eee;
+  border-radius: 8px;
+}
+
+.category-panel {
+  padding: 12px 8px;
+}
+
+.category-panel-title {
+  margin: 0 8px 8px;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.category-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.category-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: #222;
+  font-size: 0.9rem;
+  text-align: left;
+}
+
+.category-item i {
+  flex-shrink: 0;
+  font-size: 1.1rem;
+}
+
+.category-item span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.category-item:hover {
+  background: #f5f5f5;
+  color: #dc3545;
+}
+
+.category-item.active {
+  background: #fdecee;
+  color: #dc3545;
+  font-weight: 600;
+}
+
+/* Banner 2x2 */
+.home-banners {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 12px;
+}
+
+.banner-card {
+  padding: 10px;
+}
+
+.banner-card-title {
+  margin: 0 0 8px;
+  overflow: hidden;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.banner-card-slots {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.banner-slot {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #e5e5e5;
+}
+
+.banner-slot-empty {
+  display: grid;
+  place-items: center;
+  color: #aaa;
+  font-size: 1.5rem;
+}
+
+.banner-slot-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+.banner-slot-image.active {
+  opacity: 1;
+}
+
+/* Video */
+.home-video {
+  position: relative;
+  min-height: 240px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #e5e5e5;
+  user-select: none;
+}
+
+.home-video video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.home-video-empty {
+  display: grid;
+  place-items: center;
+  color: #aaa;
+  font-size: 2.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .banner-slot-image {
+    transition: none;
+  }
+}
+
+/* Máy tính bảng: video xuống dưới, trải hết chiều ngang */
+@media (max-width: 1199px) {
+  .home-hero-grid {
+    grid-template-columns: 200px minmax(0, 1fr);
+  }
+
+  .home-video {
+    grid-column: 1 / -1;
+    min-height: 0;
+    height: 200px;
+  }
+}
+
+/* Điện thoại: một cột, danh mục cuộn ngang */
+@media (max-width: 767px) {
+  .home-hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .category-list {
+    display: flex;
+    gap: 6px;
+    padding-bottom: 4px;
+    overflow-x: auto;
+  }
+
+  .category-item {
+    width: auto;
+    border: 1px solid #ddd;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .home-banners {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .home-video {
+    height: auto;
+    aspect-ratio: 16 / 9;
+  }
+}

@@ -60,6 +60,9 @@ const vi = {
   "cart.empty": "Giỏ hàng của bạn đang trống.",
   "cart.notFound": "Không tìm thấy sản phẩm trong giỏ hàng.",
   "cart.remove": "Xóa",
+
+  "home.categoryList": "Danh sách",
+  "home.banners": "Banner quảng cáo",
 } as const;
 
 export type TranslationKey = keyof typeof vi;
@@ -125,6 +128,8 @@ const en: Messages = {
   "cart.empty": "Your cart is empty.",
   "cart.notFound": "No products found in your cart.",
   "cart.remove": "Remove",
+  "home.categoryList": "Categories",
+  "home.banners": "Promotional banners",
 };
 
 const ja: Messages = {
@@ -187,6 +192,9 @@ const ja: Messages = {
   "cart.empty": "カートは空です。",
   "cart.notFound": "カートに該当する商品がありません。",
   "cart.remove": "削除",
+
+  "home.categoryList": "カテゴリ一覧",
+  "home.banners": "広告バナー",
 };
 
 export const translations: Record<Lang, Messages> = { vi, en, ja };
