@@ -110,7 +110,6 @@ export default function AdminBannersPage() {
     <section className="admin-banners">
       <div className="admin-page-heading">
         <h1>Banner &amp; video trang chủ</h1>
-        <p>Chỉnh xong nhớ bấm "Lưu thay đổi". Cấu hình được lưu trên trình duyệt này.</p>
       </div>
 
       {error && (
