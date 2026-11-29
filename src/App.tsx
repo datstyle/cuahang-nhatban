@@ -1,5 +1,4 @@
 import { Routes, Route, Navigate } from "react-router-dom";
-
 import MainLayout from "./layouts/MainLayouts";
 import HomePage from "./pages/main-menu/HomePage";
 import ProductDetailPage from "./pages/main-menu/ProductDetailPage";
@@ -18,6 +17,7 @@ import AdminSectionPage from "./pages/admin/AdminSectionPage";
 import AdminProductsPage from "./pages/admin/AdminProductsPage";
 import BuyPage from "./pages/main-menu/BuyPage";
 import AddProductPage from "./pages/admin/AddProductPage";
+import AdminBannersPage from "./pages/admin/AdminBannersPage";
 
 function App() {
   return (
@@ -29,6 +29,7 @@ function App() {
         <Route index element={<AdminOrdersPage />} />
         <Route path="products" element={<AdminProductsPage />} />
         <Route path="products/new" element={<AddProductPage />} />
+        <Route path="banners" element={<AdminBannersPage />} />
         <Route path="feedback" element={<AdminSectionPage />} />
       </Route>
       
@@ -46,6 +47,7 @@ function App() {
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
+    
   );
 }
 
