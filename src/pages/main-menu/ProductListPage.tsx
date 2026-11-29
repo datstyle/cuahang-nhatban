@@ -112,7 +112,7 @@ export default function ProductListPage() {
                     <span className="small text-secondary product-card-category">
                       {getCategoryLabel(product.category, categories, language)}
                     </span>
-                    <h2 className="h6 mt-2 product-card-title">{display.name}</h2>
+                    <h3 className="h6 mt-2 product-card-title">{display.name}</h3>
                     <p className="fw-bold text-danger product-card-price">
                       {display.price}
                     </p>
