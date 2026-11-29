@@ -63,23 +63,21 @@ export default function ProductListPage() {
     <section className="container py-4" id="products">
       <h2 className="h3 mb-4">{t("products.title")}</h2>
 
-      {isLoading && <Loading message="Đang tải sản phẩm..." />}
+      {isLoading && <Loading message={t("products.loading")} />}
 
       {!isLoading && error && (
-        <ErrorMessage message={error} onRetry={() => setReloadKey((key) => key + 1)} />
+        <ErrorMessage message={t(error)} onRetry={() => setReloadKey((key) => key + 1)} />
       )}
 
       {!isLoading && !error && filteredProducts.length === 0 && (
         <EmptyState
           message={
-            searchTerm || selectedCategoryId
-              ? "Không tìm thấy sản phẩm phù hợp."
-              : "Chưa có sản phẩm nào."
+            searchTerm || selectedCategoryId ? t("products.noMatch") : t("products.none")
           }
         >
           {(searchTerm || selectedCategoryId) && (
             <Link to="/#products" className="btn btn-outline-danger btn-sm">
-              Xem tất cả sản phẩm
+              {t("products.seeAll")}
             </Link>
           )}
         </EmptyState>
@@ -104,7 +102,7 @@ export default function ProductListPage() {
                   ) : (
                     <div
                       className="product-card-image-placeholder d-flex align-items-center justify-content-center bg-light text-secondary"
-                      aria-label="Chưa có ảnh sản phẩm"
+                      aria-label={t("products.noImage")}
                     >
                       <i className="bi bi-image fs-1" aria-hidden="true" />
                     </div>

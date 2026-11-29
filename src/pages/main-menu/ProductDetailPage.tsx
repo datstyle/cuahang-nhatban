@@ -9,23 +9,27 @@ import useCart from "../../hooks/useCart";
 import useToast from "../../types/useToast";
 import Loading from "../../components/Loading";
 import ErrorMessage from "../../components/ErrorMessage";
+import useLanguage from "../../hooks/useLanguage";
+import type { TranslationKey } from "../../i18n/translations";
 
 export default function ProductDetailPage() {
   const { language, categories } = useOutletContext<StorefrontContext>();
   const { id } = useParams<{ id: string }>();
   const [product, setProduct] = useState<Product | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [error, setError] = useState<TranslationKey | "">("");
   const [reloadKey, setReloadKey] = useState(0);
   const { addItem } = useCart();
-const { showToast } = useToast();
+  const { showToast } = useToast();
+  const { t } = useLanguage();
+  
 
   useEffect(() => {
     let isActive = true;
 
     const loadProduct = async () => {
       if (!id) {
-        setError("Không tìm thấy mã sản phẩm.");
+        setError("detail.idMissing");
         setIsLoading(false);
         return;
       }
@@ -41,9 +45,9 @@ const { showToast } = useToast();
         if (!isActive) return;
 
         if (isAxiosError(requestError) && requestError.response?.status === 404) {
-          setError("Không tìm thấy sản phẩm này.");
+          setError("detail.notFound");
         } else {
-          setError("Không tải được thông tin sản phẩm. Vui lòng thử lại.");
+          setError("detail.loadError");
         }
       } finally {
         if (isActive) setIsLoading(false);
@@ -61,15 +65,13 @@ const { showToast } = useToast();
 
   return (
     <section className="container py-4">
-      <Link to="/" className="btn btn-link px-0 mb-3">
-        ← Quay lại danh sách
-      </Link>
+      <Link to="/" className="btn btn-link px-0 mb-3">{t("detail.back")}</Link>
 
-      {isLoading && <Loading message="Đang tải thông tin sản phẩm..." />}
+      {isLoading && <Loading message={t("detail.loading")} />}
 
       {!isLoading && error && (
         <ErrorMessage
-          message={error}
+          message={t(error)}
           onRetry={id ? () => setReloadKey((key) => key + 1) : undefined}
         />
       )}
@@ -96,9 +98,12 @@ const { showToast } = useToast();
             </span>
             <h1 className="h3 mt-2">{display.name}</h1>
             <p className="fs-4 fw-bold text-danger">{display.price}</p>
-            <p>{display.description || "Chưa có mô tả cho sản phẩm này."}</p>
+            <p>{display.description || t("detail.noDescription")}</p>
             <p className="text-secondary">
-              Tình trạng: {product.stock > 0 ? `Còn ${product.stock} sản phẩm` : "Hết hàng"}
+              {t("detail.status")}:{" "}
+              {product.stock > 0
+                ? t("detail.inStock", { count: product.stock })
+                : t("detail.outOfStock")}
             </p>
             
             <button
@@ -108,10 +113,10 @@ const { showToast } = useToast();
               data-sound-click="true"
               onClick={() => {
                 addItem(product);
-                showToast("Đã thêm vào giỏ hàng");
+                showToast(t("detail.added"));
               }}
             >
-              <i className="bi bi-cart-plus" /> Thêm vào giỏ
+              <i className="bi bi-cart-plus" /> {t("detail.addToCart")}
             </button>
           </div>
         </article>

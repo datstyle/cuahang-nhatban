@@ -5,6 +5,7 @@ import { useOutletContext } from "react-router-dom";
 import type { StorefrontContext } from "../../layouts/MainLayouts";
 import useCart from "../../hooks/useCart";
 import { getProductDisplay } from "../../utils/localize";
+import useLanguage from "../../hooks/useLanguage";
 
 export default function CartPage() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -26,38 +27,40 @@ export default function CartPage() {
     ),
   );
 
+  const {t} = useLanguage();
+
   return (
     <div className="cart-page">
       <div className="cart-toolbar">
-        <h1>Trang Giỏ hàng</h1>
+        <h1>{t("cart.title")}</h1>
         <form className="cart-search" onSubmit={handleSearch}>
           <input
             type="search"
             value={searchTerm}
             onChange={(event) => setSearchTerm(event.target.value)}
-            placeholder="Tìm kiếm"
-            aria-label="Tìm sản phẩm trong giỏ hàng"
+            placeholder={t("cart.searchPlaceholder")}
+            aria-label={t("cart.searchLabel")}
           />
-          <button type="submit" aria-label="Tìm kiếm">
+          <button type="submit" aria-label={t("cart.searchPlaceholder")}>
             <i className="bi bi-search" aria-hidden="true" />
           </button>
         </form>
       </div>
 
-      <section className="cart-table-card" aria-label="Sản phẩm trong giỏ hàng">
+      <section className="cart-table-card" aria-label={t("cart.tableLabel")}>
         <div className="cart-table-scroll">
           <table className="cart-table">
             <thead>
               <tr>
                 <th className="cart-select-column">
-                  <input type="checkbox" aria-label="Chọn tất cả sản phẩm" />
+                  <input type="checkbox" aria-label={t("cart.selectAll")} />
                 </th>
-                <th>Sản phẩm</th>
-                <th>Đơn giá</th>
-                <th>Số lượng</th>
-                <th>Số tiền</th>
-                <th>Tên shop</th>
-                <th>Thao tác</th>
+                <th>{t("cart.colProduct")}</th>
+                <th>{t("cart.colPrice")}</th>
+                <th>{t("cart.colQty")}</th>
+                <th>{t("cart.colAmount")}</th>
+                <th>{t("cart.colShop")}</th>
+                <th>{t("cart.colAction")}</th>
               </tr>
             </thead>
 
@@ -87,7 +90,7 @@ export default function CartPage() {
                     </td>
                     <td>Japan Shop</td>
                     <td>
-                      <button type="button" onClick={() => removeItem(product.id)}>Xóa</button>
+                      <button type="button" onClick={() => removeItem(product.id)}>{t("cart.remove")}</button>
                     </td>
                   </tr>
                 );
@@ -97,8 +100,8 @@ export default function CartPage() {
                 <tr>
                   <td className="cart-empty" colSpan={7}>
                     {submittedSearch
-                      ? "Không tìm thấy sản phẩm trong giỏ hàng."
-                      : "Giỏ hàng của bạn đang trống."}
+                      ? t("cart.notFound")
+                      : t("cart.empty")}
                   </td>
                 </tr>
               )}
