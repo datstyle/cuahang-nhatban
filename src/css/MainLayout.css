@@ -22,6 +22,15 @@
   transition: none !important;
 }
 
+.sidebar,
+.sidebar *,
+.topbar,
+.topbar *,
+.main-content,
+.with-topbar {
+  transition: none !important;
+}
+
 .side-item {
   display: flex;
   flex-direction: column;

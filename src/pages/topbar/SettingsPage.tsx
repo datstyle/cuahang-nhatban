@@ -353,8 +353,7 @@ export default function SettingsPage() {
               <div className="settings-list">
                 {settings.addresses.map((item) => (
                   <div
-                    className="settings-saved-item sound-hover-card"
-                    data-sound-hover="true"
+                    className="settings-saved-item"
                     key={item.id}
                   >
                     <div className="settings-item-info">
@@ -498,8 +497,7 @@ export default function SettingsPage() {
               <div className="settings-list">
                 {settings.bankAccounts.map((account) => (
                   <div
-                    className="settings-saved-item sound-hover-card"
-                    data-sound-hover="true"
+                    className="settings-saved-item"
                     key={account.id}
                   >
                     <div className="settings-item-info">

@@ -12,7 +12,7 @@ const menuItems: SidebarItem[] = [
   { label: "Giỏ hàng", icon: "bi-box-seam", to: "/cart" },
   { label: "Giới thiệu", icon: "bi-person-vcard", to: "/about" },
   { label: "Tin tức", icon: "bi-globe-asia-australia", to: "/news" },
-  { label: "Phản hồi", icon: "bi-exclamation-circle", to: "/feedback" },
+  { label: "Phản hồi", icon: "bi-exclamation-circle", to: "/contact" },
 ];
 
 export default function Sidebar() {

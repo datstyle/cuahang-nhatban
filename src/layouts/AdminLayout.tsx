@@ -12,7 +12,6 @@ const adminLinks = [
   { label: "Q.lý đơn hàng", to: "/admin", icon: "bi-receipt" },
   { label: "Q.lý sản phẩm", to: "/admin/products", icon: "bi-box-seam" },
   { label: "Thêm sản phẩm", to: "/admin/products/new", icon: "bi-plus-square" },
-  { label: "Phản hồi khách hàng", to: "/admin/feedback", icon: "bi-chat-left-text" },
 ];
 
 export default function AdminLayout() {

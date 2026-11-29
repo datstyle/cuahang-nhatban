@@ -7,14 +7,13 @@ import CartPage from "./pages/main-menu/CartPage";
 import NotFoundPage from "./pages/NotFoundPage";
 import AboutPage from "./pages/main-menu/AboutPage";
 import NewsPage from "./pages/main-menu/NewsPage";
-import FeedbackPage from "./pages/main-menu/FeedbackPage";
+import ContactPage from "./pages/main-menu/ContactPage";
 import LoginPage from "./pages/topbar/LoginPage";
 import RegisterPage from "./pages/topbar/RegisterPage";
 import ProfilePage from "./pages/topbar/ProfilePage";
 import SettingsPage from "./pages/topbar/SettingsPage";
 import AdminLayout from "./layouts/AdminLayout";
 import AdminOrdersPage from "./pages/admin/AdminOrdersPage";
-import AdminSectionPage from "./pages/admin/AdminSectionPage";
 import AdminProductsPage from "./pages/admin/AdminProductsPage";
 import AdminAddProductPage from "./pages/admin/AdminAddProductPage";
 import BuyPage from "./pages/main-menu/BuyPage";
@@ -27,7 +26,6 @@ function App() {
         <Route index element={<AdminOrdersPage />} />
         <Route path="products" element={<AdminProductsPage />} />
         <Route path="products/new" element={<AdminAddProductPage />} />
-        <Route path="feedback" element={<AdminSectionPage />} />
       </Route>
       <Route path="/" element={<MainLayout />}>
         <Route index element={<HomePage />} />
@@ -39,7 +37,8 @@ function App() {
         <Route path="settings" element={<SettingsPage />} />
         <Route path="about" element={<AboutPage />} />
         <Route path="news" element={<NewsPage />} />
-        <Route path="feedback" element={<FeedbackPage />} />
+        <Route path="feedback" element={<ContactPage />} />
+        <Route path="contact" element={<ContactPage />} />
         <Route path="*" element={<NotFoundPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
