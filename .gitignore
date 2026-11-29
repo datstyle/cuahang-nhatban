@@ -13,7 +13,7 @@ dist-ssr
 *.local
 
 # Biến môi trường (chứa API key)
-.env
+#.env
 .env.*
 !.env.example
 
