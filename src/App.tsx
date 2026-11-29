@@ -1,4 +1,4 @@
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 
 import MainLayout from "./layouts/MainLayouts";
 import HomePage from "./pages/main-menu/HomePage";
@@ -21,16 +21,21 @@ import BuyPage from "./pages/main-menu/BuyPage";
 function App() {
   return (
     <Routes>
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/register" element={<RegisterPage />} />
+      
       <Route path="/admin" element={<AdminLayout />}>
         <Route index element={<AdminOrdersPage />} />
         <Route path="products" element={<AdminProductsPage />} />
         <Route path="products/new" element={<AdminSectionPage />} />
         <Route path="feedback" element={<AdminSectionPage />} />
       </Route>
+      
       <Route path="/" element={<MainLayout />}>
         <Route index element={<HomePage />} />
-        <Route path="products" element={<BuyPage />} />
+        <Route path="products" element={<Navigate to="/" replace />} />
         <Route path="products/:id" element={<ProductDetailPage />} />
+        <Route path="orders" element={<BuyPage />} />
         <Route path="cart" element={<CartPage />} />
         <Route path="profile" element={<ProfilePage />} />
         <Route path="settings" element={<SettingsPage />} />
@@ -38,9 +43,6 @@ function App() {
         <Route path="news" element={<NewsPage />} />
         <Route path="feedback" element={<FeedbackPage />} />
         <Route path="*" element={<NotFoundPage />} />
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/register" element={<RegisterPage />} />
-        
       </Route>
     </Routes>
   );
