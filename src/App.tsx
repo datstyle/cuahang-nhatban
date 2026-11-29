@@ -17,33 +17,34 @@ import AdminOrdersPage from "./pages/admin/AdminOrdersPage";
 import AdminSectionPage from "./pages/admin/AdminSectionPage";
 import AdminProductsPage from "./pages/admin/AdminProductsPage";
 import BuyPage from "./pages/main-menu/BuyPage";
+import OrdersPage from "./pages/topbar/OrdersPage";
 import ChatbotWidget from "./components/Chatbot/ChatbotWidget";
 
 function App() {
   return (
     <>
-    <Routes>
-      <Route path="/admin" element={<AdminLayout />}>
-        <Route index element={<AdminOrdersPage />} />
-        <Route path="products" element={<AdminProductsPage />} />
-        <Route path="products/new" element={<AdminSectionPage />} />
-        <Route path="feedback" element={<AdminSectionPage />} />
-      </Route>
-      <Route path="/" element={<MainLayout />}>
-        <Route index element={<HomePage />} />
-        <Route path="products" element={<BuyPage />} />
-        <Route path="products/:id" element={<ProductDetailPage />} />
-        <Route path="cart" element={<CartPage />} />
-        <Route path="profile" element={<ProfilePage />} />
-        <Route path="settings" element={<SettingsPage />} />
-        <Route path="about" element={<AboutPage />} />
-        <Route path="news" element={<NewsPage />} />
-        <Route path="feedback" element={<FeedbackPage />} />
-        <Route path="*" element={<NotFoundPage />} />
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/register" element={<RegisterPage />} />
-        
-      </Route>
+      <Routes>
+        <Route path="/admin" element={<AdminLayout />}>
+          <Route index element={<AdminOrdersPage />} />
+          <Route path="products" element={<AdminProductsPage />} />
+          <Route path="products/new" element={<AdminSectionPage />} />
+          <Route path="feedback" element={<AdminSectionPage />} />
+        </Route>
+        <Route path="/" element={<MainLayout />}>
+          <Route index element={<HomePage />} />
+          <Route path="products" element={<BuyPage />} />
+          <Route path="products/:id" element={<ProductDetailPage />} />
+          <Route path="cart" element={<CartPage />} />
+          <Route path="orders" element={<OrdersPage />} />
+          <Route path="profile" element={<ProfilePage />} />
+          <Route path="settings" element={<SettingsPage />} />
+          <Route path="about" element={<AboutPage />} />
+          <Route path="news" element={<NewsPage />} />
+          <Route path="feedback" element={<FeedbackPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+        </Route>
       </Routes>
       <ChatbotWidget />
     </>

@@ -1,0 +1,4 @@
+.collapsing,
+.collapsing.collapse-horizontal {
+  transition: none !important;
+}
