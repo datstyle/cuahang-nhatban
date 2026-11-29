@@ -15,5 +15,9 @@ export const ProductService = {
     create: async(product: ProductFromData): Promise<Product> => {
         const {data} = await api.post<Product> (product_url, product);
         return data;
+    },
+    update: async(product: Product): Promise<Product> => {
+        const {data} = await api.put<Product>(`${product_url}/${product.id}`, product);
+        return data;
     }
 }

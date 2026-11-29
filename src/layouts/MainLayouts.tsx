@@ -39,7 +39,12 @@ export default function MainLayout() {
   return (
     <>
       <Sidebar />
-      <TopBar language={language} setLanguage={setLanguage} />
+      <TopBar 
+        language={language} 
+        setLanguage={setLanguage} 
+        categories={categories}
+      />
+
       <main className="main-content with-topbar">
         <Outlet context={storefront} />
       </main>

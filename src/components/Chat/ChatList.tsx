@@ -3,8 +3,8 @@ import type { Conversation } from "../../types/chats";
 
 interface ChatListProps {
   conversations: Conversation[];
-  activeId: number;
-  onSelect: (id: number) => void;
+  activeId: string | null;
+  onSelect: (id: string) => void;
 }
 
 export default function ChatList({
@@ -13,20 +13,40 @@ export default function ChatList({
   onSelect,
 }: ChatListProps) {
   const [keyword, setKeyword] = useState("");
-  const normalizedKeyword = keyword.trim().toLowerCase();
-  const filteredConversations = conversations.filter((conversation) =>
-    conversation.name.toLowerCase().includes(normalizedKeyword),
-  );
+  const [filter, setFilter] = useState<"all" | "unread">("all");
+  const normalizedKeyword = keyword.trim().toLocaleLowerCase("vi");
+
+  const filteredConversations = conversations.filter((conversation) => {
+    const matchesName = conversation.name
+      .toLocaleLowerCase("vi")
+      .includes(normalizedKeyword);
+    const matchesFilter = filter === "all" || conversation.unread > 0;
+    return matchesName && matchesFilter;
+  });
 
   return (
-    <div className="chat-list">
-      <div className="chat-search">
-        <input
-          type="text"
-          placeholder="Tìm theo tên"
-          value={keyword}
-          onChange={(event) => setKeyword(event.target.value)}
-        />
+    <aside className="chat-list">
+      <div className="chat-list-tools">
+        <label className="chat-search">
+          <i className="bi bi-search" aria-hidden="true" />
+          <input
+            type="search"
+            aria-label="Tìm theo tên shop"
+            placeholder="Tìm theo tên shop"
+            value={keyword}
+            onChange={(event) => setKeyword(event.target.value)}
+          />
+        </label>
+
+        <select
+          className="chat-filter"
+          aria-label="Lọc cuộc trò chuyện"
+          value={filter}
+          onChange={(event) => setFilter(event.target.value as "all" | "unread")}
+        >
+          <option value="all">Tất cả</option>
+          <option value="unread">Chưa đọc</option>
+        </select>
       </div>
 
       <div className="chat-list-items">
@@ -38,32 +58,41 @@ export default function ChatList({
             <button
               key={conversation.id}
               type="button"
-              className={`chat-conv sound-hover-card${conversation.id === activeId ? " on" : ""}`}
+              className={`chat-conv${conversation.id === activeId ? " on" : ""}`}
               data-sound-hover="true"
               data-sound-click="true"
+              aria-current={conversation.id === activeId ? "true" : undefined}
               onClick={() => onSelect(conversation.id)}
             >
-              <div className="chat-avatar">{conversation.name[0]}</div>
-              <div className="chat-conv-info">
-                <div className="chat-conv-top">
-                  <span>{conversation.name}</span>
+              <span className="chat-avatar" aria-hidden="true">
+                {conversation.name.trim().charAt(0).toLocaleUpperCase("vi") || "店"}
+              </span>
+              <span className="chat-conv-info">
+                <span className="chat-conv-top">
+                  <span className="chat-conv-name">{conversation.name}</span>
                   <small>{conversation.date}</small>
-                </div>
-                <div className="chat-conv-bottom">
-                  <span className="chat-conv-last">{lastMessage?.text}</span>
+                </span>
+                <span className="chat-conv-bottom">
+                  <span className="chat-conv-last">
+                    {lastMessage?.text ?? "Bắt đầu trò chuyện với shop"}
+                  </span>
                   {conversation.unread > 0 && (
                     <span className="chat-badge">{conversation.unread}</span>
                   )}
-                </div>
-              </div>
+                </span>
+              </span>
             </button>
           );
         })}
 
         {filteredConversations.length === 0 && (
-          <p className="chat-none">Không tìm thấy</p>
+          <p className="chat-none">
+            {conversations.length === 0
+              ? "Chưa có shop để trò chuyện."
+              : "Không tìm thấy cuộc trò chuyện."}
+          </p>
         )}
       </div>
-    </div>
+    </aside>
   );
 }

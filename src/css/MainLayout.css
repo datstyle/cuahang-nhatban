@@ -19,6 +19,7 @@
   color: #dc3545;
   text-align: center;
   margin-bottom: 16px;
+  transition: none !important;
 }
 
 .side-item {
@@ -62,3 +63,4 @@
 .with-topbar {
   padding-top: 64px;
 }
+

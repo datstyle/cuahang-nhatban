@@ -8,7 +8,7 @@ interface SidebarItem {
 
 const menuItems: SidebarItem[] = [
   { label: "Trang chủ", icon: "bi-house", to: "/" },
-  { label: "Mua", icon: "bi-bag", to: "/products" },
+  { label: "Mua hàng", icon: "bi-bag", to: "/products" },
   { label: "Giỏ hàng", icon: "bi-box-seam", to: "/cart" },
   { label: "Giới thiệu", icon: "bi-person-vcard", to: "/about" },
   { label: "Tin tức", icon: "bi-globe-asia-australia", to: "/news" },

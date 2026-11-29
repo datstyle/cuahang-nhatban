@@ -7,14 +7,16 @@ import TopBarButton from "./TopBarButton";
 import "../../css/Topbar.css";
 import ChatMenu from "../Chat/ChatMenu";
 import AccountMenu from "./AccountMenu";
-import type { Lang } from "../../types";
+import type { Category ,Lang } from "../../types";
+
 
 interface TopBarProps {
   language: Lang;
   setLanguage: (language: Lang) => void;
+  categories: Category[];
 }
 
-export default function TopBar({ language, setLanguage }: TopBarProps) {
+export default function TopBar({ language, setLanguage, categories }: TopBarProps) {
   const navigate = useNavigate();
   const [isLanguageMenuOpen, setIsLanguageMenuOpen] = useState(false);
   const languageMenuRef = useRef<HTMLDivElement>(null);
@@ -33,8 +35,10 @@ export default function TopBar({ language, setLanguage }: TopBarProps) {
         <i className="bi bi-cart" />
         <span>Giỏ hàng</span>
       </NavLink>
+      
       <NotifyMenu />
-      <ChatMenu />
+      <ChatMenu categories = {categories} />
+
       <div className="language-menu" ref={languageMenuRef}>
         <button
           type="button"

@@ -1,52 +1,134 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { Category } from "../../types";
+import useAuth from "../../types/useAuth";
 import useClickOutside from "../menu/useClickOutside";
 import TopBarButton from "../menu/TopBarButton";
-import { initialConversations } from "../../types/chats";
 import type { Conversation } from "../../types/chats";
 import ChatList from "./ChatList";
 import ChatWindow from "./ChatWindow";
 
-export default function ChatMenu() {
+interface ChatMenuProps {
+  categories: Category[];
+}
+
+function getShopName(category: Category): string {
+  return `${category.name} Shop`;
+}
+
+function getStorageKey(email: string): string {
+  return `japan-shop-chats:${email || "guest"}`;
+}
+
+export default function ChatMenu({ categories }: ChatMenuProps) {
+  const { user } = useAuth();
+  const storageKey = getStorageKey(user?.email?.trim().toLowerCase() ?? "");
   const [isOpen, setIsOpen] = useState(false);
-  const [conversations, setConversations] =
-    useState<Conversation[]>(initialConversations);
-  const [activeId, setActiveId] = useState(initialConversations[0].id);
+  const [conversations, setConversations] = useState<Conversation[]>([]);
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const [loadedKey, setLoadedKey] = useState("");
   const wrapperRef = useRef<HTMLDivElement>(null);
 
   const closeMenu = useCallback(() => setIsOpen(false), []);
   useClickOutside(wrapperRef, closeMenu);
 
+  useEffect(() => {
+    if (categories.length === 0) return;
+
+    let savedConversations: Conversation[] = [];
+
+    try {
+      const raw = localStorage.getItem(storageKey);
+      const parsed: unknown = raw ? JSON.parse(raw) : [];
+      if (Array.isArray(parsed)) {
+        savedConversations = parsed as Conversation[];
+      }
+    } catch {
+      savedConversations = [];
+    }
+
+    const nextConversations = categories.map((category) => {
+      const saved = savedConversations.find(
+        (conversation) => conversation.id === category.id,
+      );
+
+      return saved
+        ? { ...saved, name: getShopName(category) }
+        : {
+            id: category.id,
+            name: getShopName(category),
+            date: "",
+            unread: 0,
+            messages: [],
+          };
+    });
+
+    setConversations(nextConversations);
+    setActiveId((currentId) =>
+      nextConversations.some((conversation) => conversation.id === currentId)
+        ? currentId
+        : nextConversations[0]?.id ?? null,
+    );
+    setLoadedKey(storageKey);
+  }, [categories, storageKey]);
+
+  useEffect(() => {
+    if (loadedKey !== storageKey) return;
+
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(conversations));
+    } catch {
+      return;
+    }
+  }, [conversations, loadedKey, storageKey]);
+
   const activeConversation = conversations.find(
     (conversation) => conversation.id === activeId,
   );
+
   const totalUnread = conversations.reduce(
     (total, conversation) => total + conversation.unread,
     0,
   );
 
-  const handleSelect = (id: number) => {
+  const handleSelect = (id: string) => {
     setActiveId(id);
-    setConversations((currentConversations) =>
-      currentConversations.map((conversation) =>
-        conversation.id === id ? { ...conversation, unread: 0 } : conversation,
+    setConversations((current) =>
+      current.map((conversation) =>
+        conversation.id === id
+          ? { ...conversation, unread: 0 }
+          : conversation,
       ),
     );
   };
 
   const handleSend = (text: string) => {
-    const time = new Date().toLocaleTimeString("vi-VN", {
+    if (!activeId) return;
+
+    const now = new Date();
+    const time = now.toLocaleTimeString("vi-VN", {
       hour: "2-digit",
       minute: "2-digit",
     });
+    const date = now.toLocaleDateString("vi-VN", {
+      day: "2-digit",
+      month: "2-digit",
+    });
 
-    setConversations((currentConversations) =>
-      currentConversations.map((conversation) =>
+    setConversations((current) =>
+      current.map((conversation) =>
         conversation.id === activeId
           ? {
               ...conversation,
+              date,
+              unread: 0,
               messages: [
                 ...conversation.messages,
-                { id: Date.now(), from: "me", text, time },
+                {
+                  id: Date.now(),
+                  from: "me",
+                  text,
+                  time,
+                },
               ],
             }
           : conversation,
@@ -55,7 +137,7 @@ export default function ChatMenu() {
   };
 
   return (
-    <div ref={wrapperRef}>
+    <div className="chat-menu-wrap" ref={wrapperRef}>
       <TopBarButton
         icon="bi-send"
         label="Trò chuyện"
@@ -64,12 +146,12 @@ export default function ChatMenu() {
       />
 
       {isOpen && (
-        <div className="chat-popup">
+        <section className="chat-popup" role="dialog" aria-label="Trò chuyện">
           <div className="chat-head">
             <h5>
               Chat {totalUnread > 0 && <small>({totalUnread})</small>}
             </h5>
-            <button type="button" title="Đóng" data-sound-hover="true" data-sound-click="true" onClick={closeMenu}>
+            <button type="button" title="Đóng" aria-label="Đóng trò chuyện" onClick={closeMenu}>
               <i className="bi bi-x-lg" />
             </button>
           </div>
@@ -80,15 +162,21 @@ export default function ChatMenu() {
               activeId={activeId}
               onSelect={handleSelect}
             />
-            {activeConversation && (
+
+            {activeConversation ? (
               <ChatWindow
                 key={activeConversation.id}
                 conversation={activeConversation}
                 onSend={handleSend}
               />
+            ) : (
+              <div className="chat-window chat-unavailable">
+                <i className="bi bi-chat-dots" aria-hidden="true" />
+                <span>Chưa có cửa hàng để trò chuyện.</span>
+              </div>
             )}
           </div>
-        </div>
+        </section>
       )}
     </div>
   );

@@ -17,6 +17,7 @@ import AdminOrdersPage from "./pages/admin/AdminOrdersPage";
 import AdminSectionPage from "./pages/admin/AdminSectionPage";
 import AdminProductsPage from "./pages/admin/AdminProductsPage";
 import BuyPage from "./pages/main-menu/BuyPage";
+import OrdersPage from "./pages/topbar/OrdersPage";
 
 function App() {
   return (
@@ -32,6 +33,7 @@ function App() {
         <Route path="products" element={<BuyPage />} />
         <Route path="products/:id" element={<ProductDetailPage />} />
         <Route path="cart" element={<CartPage />} />
+        <Route path="orders" element={<OrdersPage />} />
         <Route path="profile" element={<ProfilePage />} />
         <Route path="settings" element={<SettingsPage />} />
         <Route path="about" element={<AboutPage />} />

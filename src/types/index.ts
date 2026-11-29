@@ -14,6 +14,27 @@ export interface Product {
     descriptionJa?: string;
     priceUsd?: number;
     priceJpy?: number;
+    brand?: string;
+    brandEn?: string;
+    brandJa?: string;
+    warehouse?: string | number;
+    versionType?: string;
+    versionTypeEn?: string;
+    versionTypeJa?: string;
+    origin?: string;
+    originEn?: string;
+    originJa?: string;
+    language?: string;
+    languageEn?: string;
+    languageJa?: string;
+    coverType?: string;
+    coverTypeEn?: string;
+    coverTypeJa?: string;
+    publisher?: string;
+    publicationYear?: number | string;
+    shipsFrom?: string;
+    shipsFromEn?: string;
+    shipsFromJa?: string;
 }
 
 export interface Category {
@@ -36,6 +57,7 @@ export interface ProductSoundSettings {
 export interface CartItem {
     product: Product;
     quantity: number;
+    shippingMethod?: "standard" | "express";
 }
 
 export interface ProductFromData {
