@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { Product } from "../../types";
 import { ProductService } from "../../services/productService";
-
+import { getStatus } from "../../utils/productStatus";
 type ProductFilter =
   | "all"
   | "pending"
@@ -50,13 +50,13 @@ export default function AdminProductsPage() {
   const visibleProducts = products.filter((product) => {
     switch (activeFilter) {
       case "pending":
-        return product.status === "pending";
+        return getStatus(product) === "pending";
       case "visible":
-        return (product.status ?? "visible") === "visible";
+        return getStatus(product) === "visible";
       case "low-stock":
         return product.stock > 0 && product.stock <= 5;
       case "hidden":
-        return product.status === "hidden";
+        return getStatus(product) === "hidden";
       case "out-of-stock":
         return product.stock <= 0;
       default:
@@ -98,7 +98,7 @@ export default function AdminProductsPage() {
           </thead>
           <tbody>
             {visibleProducts.map((product) => {
-              const status = product.status ?? (product.stock > 0 ? "visible" : "hidden");
+              const status = getStatus(product);
               const statusLabel = status === "pending"
                 ? "Chờ duyệt"
                 : status === "hidden"

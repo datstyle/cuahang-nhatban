@@ -9,6 +9,7 @@ import type { Category } from "../../types";
 import { getErrorMessage } from "../../utils/errors";
 import type { ProductFormValues } from "../../utils/validate";
 
+
 export default function AddProductPage() {
   const navigate = useNavigate();
   const { showToast } = useToast();
