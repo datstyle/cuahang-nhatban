@@ -1,6 +1,7 @@
 import type { BannerCardData, BannerSlotData, HomeMedia } from "../types";
 
 const STORAGE_KEY = "japan-shop-home-media";
+const SLOTS_PER_CARD = 1;
 
 const createSlot = (id: string): BannerSlotData => ({
   id,
@@ -11,7 +12,7 @@ const createSlot = (id: string): BannerSlotData => ({
 const createCard = (id: string, title: string): BannerCardData => ({
   id,
   title,
-  slots: [createSlot(`${id}-a`), createSlot(`${id}-b`)],
+  slots: [createSlot(`${id}-a`)],
 });
 
 export const defaultHomeMedia: HomeMedia = {
@@ -38,7 +39,7 @@ const isHomeMedia = (value: unknown): value is HomeMedia => {
         typeof card?.id === "string" &&
         typeof card.title === "string" &&
         Array.isArray(card.slots) &&
-        card.slots.length === 2 &&
+        card.slots.length >= SLOTS_PER_CARD &&
         card.slots.every(
           (slot) =>
             typeof slot?.id === "string" &&
@@ -56,7 +57,16 @@ export const homeMediaService = {
       if (!raw) return defaultHomeMedia;
 
       const parsed: unknown = JSON.parse(raw);
-      return isHomeMedia(parsed) ? parsed : defaultHomeMedia;
+      if (!isHomeMedia(parsed)) return defaultHomeMedia;
+
+      // Dữ liệu cũ có 2 ảnh mỗi banner: chỉ giữ ảnh đầu tiên
+      return {
+        ...parsed,
+        banners: parsed.banners.map((card) => ({
+          ...card,
+          slots: card.slots.slice(0, SLOTS_PER_CARD),
+        })),
+      };
     } catch {
       return defaultHomeMedia;
     }

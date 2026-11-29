@@ -136,10 +136,10 @@ export default function AdminBannersPage() {
                 />
 
                 <div className="row g-3">
-                  {card.slots.map((slot, slotIndex) => (
-                    <div className="col-md-6" key={slot.id}>
+                  {card.slots.map((slot) => (
+                    <div className="col-12" key={slot.id}>
                       <BannerSlotEditor
-                        label={slotIndex === 0 ? "Ảnh trái" : "Ảnh phải"}
+                        label="Ảnh banner"
                         slot={slot}
                         linkOptions={linkOptions}
                         onChange={(changes) => updateSlot(card.id, slot.id, changes)}
