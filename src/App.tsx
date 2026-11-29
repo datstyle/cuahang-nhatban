@@ -16,6 +16,7 @@ import AdminLayout from "./layouts/AdminLayout";
 import AdminOrdersPage from "./pages/admin/AdminOrdersPage";
 import AdminSectionPage from "./pages/admin/AdminSectionPage";
 import AdminProductsPage from "./pages/admin/AdminProductsPage";
+import AdminAddProductPage from "./pages/admin/AdminAddProductPage";
 import BuyPage from "./pages/main-menu/BuyPage";
 import OrdersPage from "./pages/topbar/OrdersPage";
 
@@ -25,7 +26,7 @@ function App() {
       <Route path="/admin" element={<AdminLayout />}>
         <Route index element={<AdminOrdersPage />} />
         <Route path="products" element={<AdminProductsPage />} />
-        <Route path="products/new" element={<AdminSectionPage />} />
+        <Route path="products/new" element={<AdminAddProductPage />} />
         <Route path="feedback" element={<AdminSectionPage />} />
       </Route>
       <Route path="/" element={<MainLayout />}>

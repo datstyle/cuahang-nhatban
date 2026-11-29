@@ -10,6 +10,7 @@ import { getCategoryLabel, getProductDisplay } from "../../utils/localize";
 import "../../css/ProductDetail.css";
 
 type ShippingMethod = "standard" | "express";
+type ProductMedia = { type: "image" | "video"; src: string };
 type ProductDetailKey =
   | "category"
   | "warehouse"
@@ -113,6 +114,7 @@ export default function ProductDetailPage() {
   const { language, categories } = useOutletContext<StorefrontContext>();
   const { id } = useParams<{ id: string }>();
   const [product, setProduct] = useState<Product | null>(null);
+  const [activeMediaIndex, setActiveMediaIndex] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [shippingMethod, setShippingMethod] = useState<ShippingMethod>("standard");
   const [notice, setNotice] = useState("");
@@ -135,11 +137,18 @@ export default function ProductDetailPage() {
       setError("");
       setProduct(null);
       setQuantity(1);
+      setActiveMediaIndex(0);
       setNotice("");
 
       try {
         const data = await ProductService.getById(id);
-        if (isActive) setProduct(data);
+        if (!isActive) return;
+
+        if (data.status === "pending" || data.status === "hidden") {
+          setError("Sản phẩm này chưa được hiển thị trên cửa hàng.");
+        } else {
+          setProduct(data);
+        }
       } catch (requestError) {
         if (!isActive) return;
 
@@ -161,6 +170,18 @@ export default function ProductDetailPage() {
   }, [id, reloadKey]);
 
   const display = product && getProductDisplay(product, language);
+  const videoSource = product?.video?.trim() ?? "";
+  const mediaItems: ProductMedia[] = product
+    ? [
+        ...[product.image, ...(product.additionalImages ?? [])]
+          .filter((src): src is string => Boolean(src?.trim()))
+          .map((src) => ({ type: "image" as const, src })),
+        ...(videoSource
+          ? [{ type: "video" as const, src: videoSource }]
+          : []),
+      ]
+    : [];
+  const activeMedia = mediaItems[activeMediaIndex];
   const categoryName = product
     ? getCategoryLabel(product.category, categories, language)
     : "";
@@ -257,13 +278,49 @@ export default function ProductDetailPage() {
       {!isLoading && !error && product && display && (
         <>
           <section className="product-detail-grid">
-            <div className="product-detail-image-wrap">
-              {product.image ? (
-                <img src={product.image} alt={display.name} className="product-detail-image" />
-              ) : (
-                <div className="product-detail-image-placeholder">
-                  <i className="bi bi-image" aria-hidden="true" />
-                  <span>Chưa có ảnh sản phẩm</span>
+            <div className="product-media-gallery">
+              <div className="product-detail-image-wrap">
+                {activeMedia?.type === "video" ? (
+                  <video
+                    key={activeMedia.src}
+                    src={activeMedia.src}
+                    className="product-detail-image"
+                    controls
+                    preload="metadata"
+                  />
+                ) : activeMedia ? (
+                  <img
+                    key={activeMedia.src}
+                    src={activeMedia.src}
+                    alt={display.name}
+                    className="product-detail-image"
+                  />
+                ) : (
+                  <div className="product-detail-image-placeholder">
+                    <i className="bi bi-image" aria-hidden="true" />
+                    <span>Chưa có ảnh sản phẩm</span>
+                  </div>
+                )}
+              </div>
+
+              {mediaItems.length > 1 && (
+                <div className="product-detail-thumbnails" aria-label="Ảnh và video sản phẩm">
+                  {mediaItems.map((media, index) => (
+                    <button
+                      key={`${media.type}-${media.src}`}
+                      type="button"
+                      className={activeMediaIndex === index ? "active" : ""}
+                      aria-label={media.type === "video" ? "Xem video sản phẩm" : `Xem ảnh ${index + 1}`}
+                      aria-pressed={activeMediaIndex === index}
+                      onClick={() => setActiveMediaIndex(index)}
+                    >
+                      {media.type === "image" ? (
+                        <img src={media.src} alt="" />
+                      ) : (
+                        <i className="bi bi-play-circle" aria-hidden="true" />
+                      )}
+                    </button>
+                  ))}
                 </div>
               )}
             </div>

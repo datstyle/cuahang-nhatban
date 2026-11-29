@@ -6,8 +6,10 @@ export interface Product {
     category: string;
     description: string;
     stock: number;
+    additionalImages?: string[];
+    video?: string;
     status?: "pending" | "visible" | "hidden";
-    discountedPrice?: number;
+    discountedPrice?: number | null;
     nameEn?: string;
     nameJa?: string;
     descriptionEn?: string;
@@ -60,11 +62,4 @@ export interface CartItem {
     shippingMethod?: "standard" | "express";
 }
 
-export interface ProductFromData {
-    name: string;
-    price: number;
-    image: string;
-    category: string;
-    description: string;
-    stock: string;
-}
+export type ProductFromData = Omit<Product, "id">;

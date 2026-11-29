@@ -3,6 +3,7 @@ import { useOutletContext } from "react-router-dom";
 import type { AdminOutletContext } from "../../layouts/AdminLayout";
 import { ORDER_UPDATED_EVENT, orderService } from "../../services/orderService";
 import type { OrderStatus, ShopOrder } from "../../services/orderService";
+import { normalizeSearch } from "../../utils/normalizeSearch";
 
 type OrderFilter =
   | "all"
@@ -86,14 +87,15 @@ export default function AdminOrdersPage() {
     }
   };
 
-  const normalizedSearch = searchTerm.trim().toLocaleLowerCase("vi");
+  const normalizedSearch = normalizeSearch(searchTerm.trim());
   const visibleOrders = orders.filter((order) => {
     const matchesFilter = activeFilter === "all" || getOrderTab(order) === activeFilter;
+    const searchableText = normalizeSearch(
+      `${order.id} ${order.customerName} ${order.phone}`,
+    );
     const matchesSearch =
       !normalizedSearch ||
-      `${order.id} ${order.customerName} ${order.phone}`
-        .toLocaleLowerCase("vi")
-        .includes(normalizedSearch);
+      searchableText.includes(normalizedSearch);
 
     return matchesFilter && matchesSearch;
   });

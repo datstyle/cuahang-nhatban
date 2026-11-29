@@ -24,4 +24,13 @@ const disableBootstrapCollapseHeightTransition: Plugin = {
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [disableBootstrapCollapseHeightTransition, react()],
+  server: {
+    proxy: {
+      '/mockapi': {
+        target: 'https://6b052ff5db01cf4636082dad.mockapi.io',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/mockapi/, ''),
+      },
+    },
+  },
 })

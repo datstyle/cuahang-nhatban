@@ -20,6 +20,8 @@ export default function ProductListPage() {
   const [error, setError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
   const filteredProducts = products.filter((product) =>
+    product.status !== "pending" &&
+    product.status !== "hidden" &&
     (!searchTerm || [product.name, product.nameEn, product.nameJa].some(
       (name) => name?.toLowerCase().includes(searchTerm),
     )) &&
