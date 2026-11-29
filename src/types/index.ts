@@ -44,5 +44,6 @@ export interface ProductFromData {
     image: string;
     category: string;
     description: string;
-    stock: string;
+    stock: number;
+    status?: Product["status"];
 }

@@ -264,7 +264,7 @@ export default function SettingsPage() {
   };
 
   return (
-    <main className="settings-page">
+    <div className="settings-page">
       <header className="settings-header">
         <h1>Cài đặt tài khoản</h1>
         <p>
@@ -879,6 +879,6 @@ export default function SettingsPage() {
           </section>
         </div>
       </div>
-    </main>
+    </div>
   );
 }

@@ -1,6 +1,7 @@
 import { seedAccounts } from "../types/accounts";
 import type { Account } from "../types/accounts";
 import type { AuthUser } from "../context/authContext";
+import { safeSetItem } from "../utils/storage";
 
 const STORAGE_KEY = "japan-shop-accounts";
 
@@ -48,6 +49,16 @@ const getAllAccounts = (): Account[] => {
   return [...accountsByEmail.values()];
 };
 
+const isEmailTaken = (email: string): boolean => {
+  const profiles = loadProfiles();
+  return getAllAccounts().some((item) => {
+    const original = item.email.toLowerCase();
+    const current = profiles[original]?.email?.toLowerCase() ?? original;
+    return original === email || current === email;
+  });
+};
+
+
 const toAuthUser = (account: Account, profile?: ProfileUpdate): AuthUser => ({
   name: profile?.name ?? account.name,
   role: account.role,
@@ -75,13 +86,11 @@ export const authService = {
 
   register: ({ name, email, password }: RegisterData): string | null => {
     const normalizedEmail = email.trim().toLowerCase();
-    const emailExists = getAllAccounts().some(
-      (item) => item.email === normalizedEmail,
-    );
+    if (isEmailTaken(normalizedEmail)) {
+       return "Email này đã được đăng ký."; 
+      }
 
-    if (emailExists) {
-      return "Email này đã được đăng ký.";
-    }
+    
 
     const registeredAccounts = loadRegisteredAccounts();
     registeredAccounts.push({
@@ -129,7 +138,9 @@ export const authService = {
 
     const normalizedUpdates = { ...updates, email: normalizedEmail };
     profiles[account.email.toLowerCase()] = normalizedUpdates;
-    localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profiles));
+    if (!safeSetItem(localStorage, PROFILE_STORAGE_KEY, JSON.stringify(profiles))) { 
+      throw new Error("Bộ nhớ trình duyệt đã đầy, hãy chọn ảnh đại diện nhỏ hơn.");
+    }
 
     return toAuthUser(account, normalizedUpdates);
   },

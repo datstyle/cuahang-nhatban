@@ -61,7 +61,7 @@ export default function BuyPage() {
   };
 
   return (
-    <main className="buy-page">
+    <div className="buy-page">
       <nav className="buy-tabs" aria-label="Trạng thái đơn hàng">
         {orderTabs.map((tab) => (
           <button
@@ -189,6 +189,6 @@ export default function BuyPage() {
           </table>
         </div>
       </section>
-    </main>
+    </div>
   );
 }

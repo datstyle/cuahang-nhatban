@@ -5,6 +5,8 @@ import type { StorefrontContext } from "../../layouts/MainLayouts";
 import type { Product } from "../../types";
 import { ProductService } from "../../services/productService";
 import { getCategoryLabel, getProductDisplay } from "../../utils/localize";
+import useCart from "../../hooks/useCart";
+import useToast from "../../types/useToast";
 
 export default function ProductDetailPage() {
   const { language, categories } = useOutletContext<StorefrontContext>();
@@ -13,6 +15,8 @@ export default function ProductDetailPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
+  const { addItem } = useCart();
+const { showToast } = useToast();
 
   useEffect(() => {
     let isActive = true;
@@ -107,6 +111,19 @@ export default function ProductDetailPage() {
             <p className="text-secondary">
               Tình trạng: {product.stock > 0 ? `Còn ${product.stock} sản phẩm` : "Hết hàng"}
             </p>
+            
+            <button
+              type="button"
+              className="btn btn-danger"
+              disabled={product.stock <= 0}
+              data-sound-click="true"
+              onClick={() => {
+                addItem(product);
+                showToast("Đã thêm vào giỏ hàng");
+              }}
+            >
+              <i className="bi bi-cart-plus" /> Thêm vào giỏ
+            </button>
           </div>
         </article>
       )}

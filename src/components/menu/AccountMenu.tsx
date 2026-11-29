@@ -2,7 +2,6 @@ import { useCallback, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import useClickOutside from "./useClickOutside";
 import useAuth from "../../types/useAuth";
-import type { AuthUser } from "../../context/authContext";
 
 interface MenuItem {
   label: string;
@@ -35,20 +34,9 @@ const USER_ITEMS: MenuItem[] = [
   },
 ];
 
-const DEMO_ADMIN: AuthUser = {
-  name: "Quản Trị Viên",
-  role: "admin",
-  email: "admin@gmail.com",
-};
-
-const DEMO_USER: AuthUser = {
-  name: "Người dùng",
-  role: "user",
-  email: "user@gmail.com",
-};
 
 export default function AccountMenu() {
-  const { user, login, logout } = useAuth();
+  const { user, logout } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
@@ -61,10 +49,6 @@ export default function AccountMenu() {
     navigate(path);
   };
 
-  const handleLogin = (account: AuthUser) => {
-    login(account);
-    closeMenu();
-  };
 
   const handleLogout = () => {
     logout();
@@ -98,65 +82,37 @@ export default function AccountMenu() {
         {user && <i className="bi bi-chevron-down account-chevron" aria-hidden="true" />}
       </button>
 
-      {isOpen && (
+      {isOpen && user && (
         <div className="account-popup">
-          {!user ? (
-            <>
-              <p className="account-hint">Chọn tài khoản demo</p>
-              <button
-                type="button"
-                className="account-item"
-                data-sound-hover="true"
-                data-sound-click="true"
-                onClick={() => handleLogin(DEMO_ADMIN)}
-              >
-                <i className="bi bi-person-gear" />
-                <span>Đăng nhập Admin</span>
-              </button>
-              <button
-                type="button"
-                className="account-item"
-                data-sound-hover="true"
-                data-sound-click="true"
-                onClick={() => handleLogin(DEMO_USER)}
-              >
-                <i className="bi bi-person" />
-                <span>Đăng nhập Người dùng</span>
-              </button>
-            </>
-          ) : (
-            <>
-              {menuGroups.map((group, index) => (
-                <div key={index}>
-                  {group.map((item) => (
-                    <button
-                      key={item.to}
-                      type="button"
-                      className={`account-item${item.red ? " red" : ""}`}
-                      data-sound-hover="true"
-                      data-sound-click="true"
-                      onClick={() => handleNavigate(item.to)}
-                    >
-                      <i className={`bi ${item.icon}`} />
-                      <span>{item.label}</span>
-                    </button>
-                  ))}
-                  <div className="account-divider" />
-                </div>
+          {menuGroups.map((group, index) => (
+            <div key={index}>
+              {group.map((item) => (
+                <button
+                  key={item.to}
+                  type="button"
+                  className={`account-item${item.red ? " red" : ""}`}
+                  data-sound-hover="true"
+                  data-sound-click="true"
+                  onClick={() => handleNavigate(item.to)}
+                >
+                  <i className={`bi ${item.icon}`} />
+                  <span>{item.label}</span>
+                </button>
               ))}
+              <div className="account-divider" />
+            </div>
+          ))}
 
-              <button
-                type="button"
-                className="account-item red"
-                data-sound-hover="true"
-                data-sound-click="true"
-                onClick={handleLogout}
-              >
-                <i className="bi bi-box-arrow-right" />
-                <span>Đăng xuất</span>
-              </button>
-            </>
-          )}
+          <button
+            type="button"
+            className="account-item red"
+            data-sound-hover="true"
+            data-sound-click="true"
+            onClick={handleLogout}
+          >
+            <i className="bi bi-box-arrow-right" />
+            <span>Đăng xuất</span>
+          </button>
         </div>
       )}
     </div>

@@ -10,10 +10,10 @@ export default function HomePage() {
   const { language, categories, categoryError } = useOutletContext<StorefrontContext>();
 
   useEffect(() => {
-    if (location.hash === "#products") {
+  if (location.hash === "#products") {
       document.getElementById("products")?.scrollIntoView({ behavior: "smooth" });
     }
-  }, [location.hash]);
+  }, [location.hash, location.search]);
 
   return (
     <>

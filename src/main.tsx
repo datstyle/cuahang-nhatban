@@ -8,6 +8,7 @@ import AuthProvider from "./context/AuthProvider";
 import { ProductSoundProvider } from "./context/ProductSoundProvider";
 import App from "./App";
 import ToastProvider from "./context/ToastProvider";
+import CartProvider from "./context/CartProvider";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
@@ -15,7 +16,9 @@ createRoot(document.getElementById("root")!).render(
       <AuthProvider>
         <ProductSoundProvider>
           <ToastProvider>
-            <App />
+            <CartProvider>
+              <App />
+            </CartProvider>
           </ToastProvider>
         </ProductSoundProvider>
       </AuthProvider>
