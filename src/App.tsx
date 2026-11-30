@@ -17,10 +17,12 @@ import AdminOrdersPage from "./pages/admin/AdminOrdersPage";
 import AdminProductsPage from "./pages/admin/AdminProductsPage";
 import AdminAddProductPage from "./pages/admin/AdminAddProductPage";
 import AdminBannersPage from "./pages/admin/AdminBannersPage";
+import AdminStatsPage from "./pages/admin/AdminStatsPage";
 import BuyPage from "./pages/main-menu/BuyPage";
 import OrdersPage from "./pages/topbar/OrdersPage";
 import useAuth from "./types/useAuth";
 import ProductListPage from "./pages/main-menu/ProductListPage";
+
 
 function RequireAuth({ children }: { children: ReactNode }) {
   const { user } = useAuth();
@@ -45,6 +47,7 @@ function App() {
         <Route path="products" element={<AdminProductsPage />} />
         <Route path="products/new" element={<AdminAddProductPage />} />
         <Route path="banners" element={<AdminBannersPage />} />
+        <Route path="stats" element={<AdminStatsPage />} />
       </Route>
       <Route path="/" element={<MainLayout />}>
         <Route index element={<HomePage />} />
