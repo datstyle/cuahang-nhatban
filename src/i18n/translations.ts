@@ -5,7 +5,6 @@ const vi = {
   "nav.buy": "Mua hàng",
   "nav.cart": "Giỏ hàng",
   "nav.about": "Giới thiệu",
-  "nav.news": "Tin tức",
   "nav.feedback": "Phản hồi",
   "nav.settings": "Cài đặt",
 
@@ -81,7 +80,6 @@ const en: Messages = {
   "nav.buy": "Buy",
   "nav.cart": "Cart",
   "nav.about": "About",
-  "nav.news": "News",
   "nav.feedback": "Feedback",
   "nav.settings": "Settings",
 
@@ -153,7 +151,6 @@ const ja: Messages = {
   "nav.buy": "購入",
   "nav.cart": "カート",
   "nav.about": "紹介",
-  "nav.news": "ニュース",
   "nav.feedback": "ご意見",
   "nav.settings": "設定",
 

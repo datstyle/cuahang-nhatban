@@ -13,7 +13,6 @@ const menuItems: SidebarItem[] = [
   { labelKey: "nav.buy", icon: "bi-bag", to: "/products" },
   { labelKey: "nav.cart", icon: "bi-box-seam", to: "/cart" },
   { labelKey: "nav.about", icon: "bi-person-vcard", to: "/about" },
-  { labelKey: "nav.news", icon: "bi-globe-asia-australia", to: "/news" },
   { labelKey: "nav.feedback", icon: "bi-exclamation-circle", to: "/contact" },
 ];
 

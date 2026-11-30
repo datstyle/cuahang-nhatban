@@ -17,6 +17,11 @@
   display: flex;
   flex: 0 1 460px;}
 
+.topbar,
+.topbar * {
+  transition: none !important;
+}
+
 .topbar-search input {
   flex: 1;
   min-width: 0;
@@ -995,5 +1000,158 @@
 
   .topbar-search button {
     padding: 0 10px;
+  }
+}
+
+@media (max-width: 1000px) {
+  .topbar {
+    gap: 12px;
+    padding-inline: 16px;
+    justify-content: flex-start;
+  }
+
+  .topbar-search {
+    width: auto;
+    min-width: 120px;
+    flex: 1 1 220px;
+  }
+
+  .top-item.login,
+  .account-wrap {
+    position: relative;
+    right: auto;
+    margin-left: 0;
+  }
+}
+
+@media (min-width: 1001px) and (max-width: 1280px) {
+  .topbar {
+    gap: 12px;
+    padding-inline: 16px;
+  }
+
+  .topbar-search {
+    min-width: 160px;
+    flex: 0 1 340px;
+  }
+}
+
+@media (max-width: 768px) {
+  .topbar {
+    height: 64px;
+    gap: 8px;
+    padding-inline: 10px;
+  }
+
+  .topbar-search {
+    min-width: 90px;
+    flex: 1 1 auto;
+  }
+
+  .topbar-search input {
+    height: 36px;
+    padding-inline: 9px;
+    font-size: 0.82rem;
+  }
+
+  .topbar-search button {
+    height: 36px;
+    padding-inline: 9px;
+    font-size: 0.72rem;
+    white-space: nowrap;
+  }
+
+  .notify-wrap,
+  .chat-menu-wrap,
+  .language-menu,
+  .account-wrap {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+  }
+
+  .topbar > .top-item,
+  .notify-wrap > .top-item,
+  .chat-menu-wrap > .top-item,
+  .language-menu > .top-item,
+  .account-wrap .account-trigger {
+    min-width: 28px;
+    min-height: 36px;
+    justify-content: center;
+  }
+
+  .topbar .top-item span,
+  .account-wrap .account-trigger .account-chevron {
+    display: none;
+  }
+
+  .topbar .top-item i {
+    font-size: 1.2rem;
+  }
+
+  .account-wrap .account-trigger {
+    flex-direction: row;
+  }
+
+  .account-wrap .account-trigger > i,
+  .account-wrap .account-trigger > .account-avatar {
+    width: 30px;
+    height: 30px;
+  }
+
+  .account-popup {
+    right: 0;
+    width: min(260px, calc(100vw - 16px));
+  }
+
+  .notify-popup {
+    position: fixed;
+    top: 68px;
+    right: 8px;
+    left: auto;
+    width: min(320px, calc(100vw - 16px));
+    max-width: none;
+    transform: none;
+  }
+
+  .chat-popup {
+    top: 68px;
+    right: 8px;
+    width: calc(100vw - 16px);
+    height: calc(100dvh - 136px);
+    max-height: 620px;
+  }
+}
+
+@media (max-width: 420px) {
+  .topbar {
+    gap: 5px;
+    padding-inline: 6px;
+  }
+
+  .topbar-search {
+    min-width: 70px;
+  }
+
+  .topbar-search input {
+    padding-inline: 6px;
+    font-size: 0.75rem;
+  }
+
+  .topbar-search button {
+    padding-inline: 6px;
+    font-size: 0.66rem;
+  }
+
+  .topbar .top-item i {
+    font-size: 1.05rem;
+  }
+
+  .topbar > .top-item,
+  .notify-wrap > .top-item,
+  .chat-menu-wrap > .top-item,
+  .language-menu > .top-item,
+  .account-wrap .account-trigger {
+    min-width: 25px;
   }
 }

@@ -7,7 +7,6 @@ import ProductDetailPage from "./pages/main-menu/ProductDetailPage";
 import CartPage from "./pages/main-menu/CartPage";
 import NotFoundPage from "./pages/NotFoundPage";
 import AboutPage from "./pages/main-menu/AboutPage";
-import NewsPage from "./pages/main-menu/NewsPage";
 import ContactPage from "./pages/main-menu/ContactPage";
 import LoginPage from "./pages/topbar/LoginPage";
 import RegisterPage from "./pages/topbar/RegisterPage";
@@ -55,7 +54,6 @@ function App() {
         <Route path="profile" element={<ProfilePage />} />
         <Route path="settings" element={<SettingsPage />} />
         <Route path="about" element={<AboutPage />} />
-        <Route path="news" element={<NewsPage />} />
         <Route path="feedback" element={<ContactPage />} />
         <Route path="contact" element={<ContactPage />} />
         <Route path="*" element={<NotFoundPage />} />
