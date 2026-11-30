@@ -40,3 +40,12 @@ export function validateImageFile(file: File | null): string {
   if (file.size > MAX_IMAGE_SIZE) return "Ảnh cần nhỏ hơn 2 MB.";
   return "";
 }
+
+const MAX_VIDEO_SIZE = 20 * 1024 * 1024;
+
+export function validateVideoFile(file: File | null): string {
+  if (!file) return "";
+  if (file.type !== "video/mp4") return "Chỉ chấp nhận video MP4.";
+  if (file.size > MAX_VIDEO_SIZE) return "Video cần nhỏ hơn 20 MB.";
+  return "";
+}
