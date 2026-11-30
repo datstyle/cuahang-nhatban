@@ -5,7 +5,7 @@ import { useOutletContext, useSearchParams } from "react-router-dom";
 import type { AdminOutletContext } from "../../layouts/AdminLayout";
 import type { Product } from "../../types";
 import { ProductService } from "../../services/productService";
-import { isCloudinaryConfigured, isDataImage } from "../../services/imageHostingService";
+import { isImageHostingConfigured, isDataImage } from "../../services/imageHostingService";
 import { imageFileToDataUrl } from "../../utils/imageUpload";
 import { normalizeSearch } from "../../utils/normalizeSearch";
 
@@ -325,7 +325,7 @@ export default function AdminProductsPage() {
   );
 
   const migrateLegacyImages = async () => {
-    if (!isCloudinaryConfigured()) {
+    if (!isImageHostingConfigured()) {
       setError("Hãy cấu hình Cloud Name và Unsigned Upload Preset trong .env.local trước.");
       return;
     }
