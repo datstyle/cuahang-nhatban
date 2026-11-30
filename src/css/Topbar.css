@@ -126,7 +126,7 @@
 .top-item.login {
   position: absolute;
   right: 24px;
-  marign: 0;
+  margin: 0;
 }
 .notify-wrap {
   position: relative;
@@ -975,4 +975,25 @@
   height: 1px;
   background: #e5e5e5;
   margin: 6px 0;
+}
+
+@media (max-width: 768px) {
+  .topbar {
+    left: 0;
+    gap: 10px;
+    padding: 0 10px;
+    justify-content: flex-start;
+  }
+
+  .top-item span {
+    display: none;
+  }
+
+  .topbar-search {
+    flex: 1 1 80px;
+  }
+
+  .topbar-search button {
+    padding: 0 10px;
+  }
 }

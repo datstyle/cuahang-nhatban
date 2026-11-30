@@ -2,7 +2,7 @@ import type { Lang } from "../types";
 
 const vi = {
   "nav.home": "Trang chủ",
-  "nav.buy": "Mua",
+  "nav.buy": "Mua hàng",
   "nav.cart": "Giỏ hàng",
   "nav.about": "Giới thiệu",
   "nav.news": "Tin tức",
@@ -18,6 +18,9 @@ const vi = {
   "account.adminHome": "Trang Quản Lý Admin",
   "account.adminProducts": "Quản Lý Sản Phẩm",
   "account.logout": "Đăng xuất",
+  "account.demoHint": "Chọn tài khoản demo",
+  "account.loginAdmin": "Đăng nhập Admin",
+  "account.loginUser": "Đăng nhập Người dùng",
 
   "common.loading": "Đang tải...",
   "common.retry": "Thử lại",
@@ -91,6 +94,9 @@ const en: Messages = {
   "account.adminHome": "Admin dashboard",
   "account.adminProducts": "Manage products",
   "account.logout": "Log out",
+  "account.demoHint": "Choose a demo account",
+  "account.loginAdmin": "Log in as Admin",
+  "account.loginUser": "Log in as User",
 
   "common.loading": "Loading...",
   "common.retry": "Try again",
@@ -160,6 +166,9 @@ const ja: Messages = {
   "account.adminHome": "管理ページ",
   "account.adminProducts": "商品管理",
   "account.logout": "ログアウト",
+  "account.demoHint": "デモアカウントを選択",
+  "account.loginAdmin": "管理者でログイン",
+  "account.loginUser": "ユーザーでログイン",
 
   "common.loading": "読み込み中...",
   "common.retry": "再試行",

@@ -17,6 +17,7 @@ import AdminLayout from "./layouts/AdminLayout";
 import AdminOrdersPage from "./pages/admin/AdminOrdersPage";
 import AdminProductsPage from "./pages/admin/AdminProductsPage";
 import AdminAddProductPage from "./pages/admin/AdminAddProductPage";
+import AdminBannersPage from "./pages/admin/AdminBannersPage";
 import BuyPage from "./pages/main-menu/BuyPage";
 import OrdersPage from "./pages/topbar/OrdersPage";
 import useAuth from "./types/useAuth";
@@ -43,6 +44,7 @@ function App() {
         <Route index element={<AdminOrdersPage />} />
         <Route path="products" element={<AdminProductsPage />} />
         <Route path="products/new" element={<AdminAddProductPage />} />
+        <Route path="banners" element={<AdminBannersPage />} />
       </Route>
       <Route path="/" element={<MainLayout />}>
         <Route index element={<HomePage />} />
