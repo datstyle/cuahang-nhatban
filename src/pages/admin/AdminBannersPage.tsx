@@ -15,6 +15,7 @@ export default function AdminBannersPage() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [error, setError] = useState("");
   const [uploadingVideo, setUploadingVideo] = useState(false);
+  const [savingDefault, setSavingDefault] = useState(false);
 
   useEffect(() => {
     let isActive = true;
@@ -87,15 +88,20 @@ export default function AdminBannersPage() {
     }
   };
 
-  const handleSave = () => {
+  const validateDraft = (): boolean => {
     for (const card of draft.banners) {
       for (const slot of card.slots) {
         if (!slot.link.startsWith("/")) {
           setError(`Đường dẫn trong banner "${card.title || card.id}" phải bắt đầu bằng "/".`);
-          return;
+          return false;
         }
       }
     }
+    return true;
+  };
+
+  const handleSave = () => {
+    if (!validateDraft()) return;
 
     if (!homeMediaService.save(draft)) {
       setError("Không lưu được vì bộ nhớ trình duyệt đã đầy.");
@@ -103,7 +109,34 @@ export default function AdminBannersPage() {
     }
 
     setError("");
-    showToast("Đã lưu cấu hình trang chủ");
+    showToast("Đã lưu trên máy này");
+  };
+
+  const handleSaveAsDefault = async () => {
+    if (!validateDraft()) return;
+
+    const accepted = window.confirm(
+      "Đặt cấu hình này làm mặc định cho cả dự án? Sau đó hãy commit file src/data/homeMediaDefaults.ts cùng public/images và public/videos.",
+    );
+    if (!accepted) return;
+
+    setSavingDefault(true);
+    try {
+      await homeMediaService.saveAsDefault(draft);
+      setError("");
+      showToast("Đã đặt làm mặc định, trang sẽ tự tải lại");
+    } catch (saveError) {
+      setError(saveError instanceof Error ? saveError.message : "Không đặt được mặc định.");
+    } finally {
+      setSavingDefault(false);
+    }
+  };
+
+  const handleReset = () => {
+    homeMediaService.reset();
+    setDraft(defaultHomeMedia);
+    setError("");
+    showToast("Đã quay về cấu hình mặc định");
   };
 
   return (
@@ -196,20 +229,30 @@ export default function AdminBannersPage() {
             </div>
           </div>
         </div>
-      </div>
-
-      <div className="d-flex gap-2">
+      </div>    
+      
+      <div className="d-flex flex-wrap gap-2">
         <button type="button" className="btn btn-danger" onClick={handleSave}>
           Lưu thay đổi
         </button>
         <button
           type="button"
-          className="btn btn-outline-secondary"
-          onClick={() => setDraft(defaultHomeMedia)}
+          className="btn btn-dark"
+          disabled={savingDefault}
+          onClick={handleSaveAsDefault}
         >
-          Đặt lại mặc định
+          {savingDefault ? "Đang ghi..." : "Đặt làm mặc định"}
         </button>
+        <button type="button" className="btn btn-outline-secondary" onClick={handleReset}>
+          Quay về mặc định
+        </button>
+
+        <p>
+          "Lưu thay đổi" chỉ áp dụng trên trình duyệt này. "Đặt làm mặc định" ghi vào dự án để
+          máy khác cũng thấy (cần commit).
+        </p>
       </div>
+      
     </section>
   );
 }

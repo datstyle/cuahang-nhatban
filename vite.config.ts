@@ -1,6 +1,6 @@
 import react from '@vitejs/plugin-react'
 import { mkdirSync, writeFileSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { dirname, resolve } from 'node:path'
 import { defineConfig } from 'vite'
 import type { Plugin } from 'vite'
 
@@ -23,10 +23,12 @@ const UPLOAD_KINDS: Record<'image' | 'video', UploadKind> = {
   },
 }
 
-// Chỉ dùng khi chạy npm run dev: nhận tệp và lưu vào thư mục public
-function devUpload(): Plugin {
+const MAX_JSON_SIZE = 200 * 1024
+
+// Chỉ dùng khi chạy npm run dev: nhận tệp tải lên và ghi cấu hình mặc định
+function devTools(): Plugin {
   return {
-    name: 'dev-upload',
+    name: 'dev-tools',
     configureServer(server) {
       server.middlewares.use('/api/upload', (req, res) => {
         const send = (status: number, body: object) => {
@@ -63,10 +65,62 @@ function devUpload(): Plugin {
           send(200, { path: `/${config.folder}/${fileName}` })
         })
       })
+
+      server.middlewares.use('/api/home-defaults', (req, res) => {
+        const send = (status: number, body: object) => {
+          res.statusCode = status
+          res.setHeader('Content-Type', 'application/json')
+          res.end(JSON.stringify(body))
+        }
+
+        if (req.method !== 'POST') return send(405, { error: 'Method not allowed' })
+        if (req.headers['content-type'] !== 'application/json') {
+          return send(400, { error: 'Chỉ nhận application/json' })
+        }
+
+        const chunks: Buffer[] = []
+        let size = 0
+        req.on('data', (chunk: Buffer) => {
+          size += chunk.length
+          if (size <= MAX_JSON_SIZE) chunks.push(chunk)
+        })
+        req.on('end', () => {
+          if (size > MAX_JSON_SIZE) return send(413, { error: 'Dữ liệu quá lớn' })
+
+          let media: { banners?: unknown; videoSrc?: unknown }
+          try {
+            media = JSON.parse(Buffer.concat(chunks).toString('utf8'))
+          } catch {
+            return send(400, { error: 'JSON không hợp lệ' })
+          }
+          if (typeof media !== 'object' || media === null) {
+            return send(400, { error: 'Dữ liệu không hợp lệ' })
+          }
+          if (!Array.isArray(media.banners) || typeof media.videoSrc !== 'string') {
+            return send(400, { error: 'Thiếu banners hoặc videoSrc' })
+          }
+
+          const source = [
+            'import type { HomeMedia } from "../types";',
+            '',
+            '// File này được ghi tự động khi admin bấm "Đặt làm mặc định" (chỉ chạy được bằng npm run dev).',
+            '// Nhớ commit file này cùng thư mục public/images và public/videos.',
+            `export const HOME_MEDIA_VERSION = ${Date.now()};`,
+            '',
+            `export const homeMediaDefaults: HomeMedia = ${JSON.stringify(media, null, 2)};`,
+            '',
+          ].join('\n')
+
+          const file = resolve(server.config.root, 'src/data/homeMediaDefaults.ts')
+          mkdirSync(dirname(file), { recursive: true })
+          writeFileSync(file, source)
+          send(200, { ok: true })
+        })
+      })
     },
   }
 }
 
 export default defineConfig({
-  plugins: [react(), devUpload()],
+  plugins: [react(), devTools()],
 })
