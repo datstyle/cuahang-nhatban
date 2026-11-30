@@ -656,10 +656,11 @@ export default function ProductDetailPage() {
 
                       {review.comment && <p>{review.comment}</p>}
 
-                      {review.media.length > 0 && (
+                      {review.media.some((media) => media.type === "image") && (
                         <div className="product-review-media">
-                          {review.media.map((media) =>
-                            media.type === "image" ? (
+                          {review.media
+                            .filter((media) => media.type === "image")
+                            .map((media) => (
                               <a
                                 href={media.url}
                                 target="_blank"
@@ -668,10 +669,7 @@ export default function ProductDetailPage() {
                               >
                                 <img src={media.url} alt={media.name} />
                               </a>
-                            ) : (
-                              <video src={media.url} controls key={media.url} />
-                            ),
-                          )}
+                            ))}
                         </div>
                       )}
                     </article>

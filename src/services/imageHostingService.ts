@@ -9,13 +9,6 @@ interface ImgBBResponse {
   };
 }
 
-interface CloudinaryResponse {
-  secure_url?: string;
-  error?: {
-    message?: string;
-  };
-}
-
 const getImgBBApiKey = (): string => {
   const apiKey = import.meta.env.VITE_IMGBB_API_KEY?.trim();
 
@@ -26,17 +19,6 @@ const getImgBBApiKey = (): string => {
   }
 
   return apiKey;
-};
-
-const getCloudinaryConfig = () => {
-  const cloudName = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME?.trim();
-  const uploadPreset = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET?.trim();
-
-  if (!cloudName || !uploadPreset) {
-    throw new Error("Thiếu cấu hình Cloudinary để tải video.");
-  }
-
-  return { cloudName, uploadPreset };
 };
 
 export const isDataImage = (source: string | undefined): source is string =>
@@ -80,37 +62,14 @@ const uploadToImgBB = async (
 
 export const uploadReviewMedia = async (
   file: File,
-): Promise<{ type: "image" | "video"; url: string; name: string }> => {
-  if (file.type.startsWith("image/")) {
-    return {
-      type: "image",
-      url: await uploadToImgBB(file, file.name),
-      name: file.name,
-    };
-  }
-
-  const { cloudName, uploadPreset } = getCloudinaryConfig();
-  const body = new FormData();
-
-  body.append("file", file);
-  body.append("upload_preset", uploadPreset);
-
-  const response = await fetch(
-    `https://api.cloudinary.com/v1_1/${encodeURIComponent(cloudName)}/video/upload`,
-    { method: "POST", body },
-  );
-
-  const result = (await response.json()) as CloudinaryResponse;
-
-  if (!response.ok || !result.secure_url) {
-    throw new Error(
-      result.error?.message || `Không tải được video đánh giá (${response.status}).`,
-    );
+): Promise<{ type: "image"; url: string; name: string }> => {
+  if (!file.type.startsWith("image/")) {
+    throw new Error("Chỉ hỗ trợ tải ảnh đánh giá.");
   }
 
   return {
-    type: "video",
-    url: result.secure_url,
+    type: "image",
+    url: await uploadToImgBB(file, file.name),
     name: file.name,
   };
 };

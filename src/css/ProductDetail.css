@@ -557,16 +557,11 @@
   margin-top: 12px;
 }
 
-.product-review-media img,
-.product-review-media video {
+.product-review-media img {
   width: 100px;
   height: 100px;
   border: 1px solid #e5e5e5;
   border-radius: 4px;
   background: #f7f7f7;
   object-fit: cover;
-}
-
-.product-review-media video {
-  object-fit: contain;
 }
