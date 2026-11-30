@@ -1,5 +1,5 @@
 export interface ReviewMedia {
-  type: "image" | "video";
+  type: "image";
   url: string;
   name: string;
 }

@@ -512,8 +512,7 @@
   margin: 10px 0 14px;
 }
 
-.buy-review-preview,
-.buy-review-video-preview {
+.buy-review-preview {
   position: relative;
 }
 
@@ -543,27 +542,6 @@
   background: rgb(255 255 255 / 92%);
   color: #333;
   font-size: 0.7rem;
-}
-
-.buy-review-video-preview {
-  display: grid;
-  gap: 5px;
-}
-
-.buy-review-video-preview video {
-  width: 150px;
-  height: 90px;
-  border-radius: 4px;
-  background: #111;
-  object-fit: contain;
-}
-
-.buy-review-remove-video {
-  justify-self: start;
-  border: 0;
-  background: transparent;
-  color: #b42318;
-  font-size: 0.8rem;
 }
 
 .buy-review-error {

@@ -5,7 +5,7 @@ import { useOutletContext, useSearchParams } from "react-router-dom";
 import type { AdminOutletContext } from "../../layouts/AdminLayout";
 import type { Product } from "../../types";
 import { ProductService } from "../../services/productService";
-import { isCloudinaryConfigured, isDataImage } from "../../services/imageHostingService";
+import { isImageHostingConfigured, isDataImage } from "../../services/imageHostingService";
 import { imageFileToDataUrl } from "../../utils/imageUpload";
 import { normalizeSearch } from "../../utils/normalizeSearch";
 
@@ -325,8 +325,8 @@ export default function AdminProductsPage() {
   );
 
   const migrateLegacyImages = async () => {
-    if (!isCloudinaryConfigured()) {
-      setError("Hãy cấu hình Cloud Name và Unsigned Upload Preset trong .env.local trước.");
+    if (!isImageHostingConfigured()) {
+      setError("Hãy thêm VITE_IMGBB_API_KEY vào .env.local trước.");
       return;
     }
 
@@ -336,7 +336,7 @@ export default function AdminProductsPage() {
     if (legacyProducts.length === 0) return;
 
     const confirmed = window.confirm(
-      `Chuyển ảnh Base64 của ${legacyProducts.length} sản phẩm lên Cloudinary? Ảnh được giữ nguyên, API sẽ lưu URL gọn hơn.`,
+      `Chuyển ảnh Base64 của ${legacyProducts.length} sản phẩm lên ImgBB? Ảnh được giữ nguyên, API sẽ lưu URL gọn hơn.`,
     );
     if (!confirmed) return;
 
@@ -361,7 +361,7 @@ export default function AdminProductsPage() {
         migratedCount += 1;
       }
 
-      setMigrationMessage(`Đã chuyển ảnh của ${migratedCount} sản phẩm lên Cloudinary.`);
+      setMigrationMessage(`Đã chuyển ảnh của ${migratedCount} sản phẩm lên ImgBB.`);
     } catch (migrationError) {
       setError(
         migrationError instanceof Error
@@ -470,7 +470,7 @@ export default function AdminProductsPage() {
             onClick={migrateLegacyImages}
           >
             <i className="bi bi-cloud-arrow-up" aria-hidden="true" />
-            {migratingImages ? "Đang chuyển ảnh..." : "Chuyển ảnh cũ lên Cloudinary"}
+            {migratingImages ? "Đang chuyển ảnh..." : "Chuyển ảnh cũ lên ImgBB"}
           </button>
         )}
       </div>

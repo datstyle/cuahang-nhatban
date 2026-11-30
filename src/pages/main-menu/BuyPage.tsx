@@ -122,7 +122,6 @@ export default function BuyPage() {
   const [reviewRating, setReviewRating] = useState(0);
   const [reviewComment, setReviewComment] = useState("");
   const [reviewImages, setReviewImages] = useState<ReviewAttachment[]>([]);
-  const [reviewVideo, setReviewVideo] = useState<ReviewAttachment | null>(null);
   const [reviewError, setReviewError] = useState("");
   const [isSubmittingReview, setIsSubmittingReview] = useState(false);
   const previewUrls = useRef(new Set<string>());
@@ -204,7 +203,6 @@ export default function BuyPage() {
     setReviewComment("");
     setReviewError("");
     setReviewImages([]);
-    setReviewVideo(null);
   };
 
   const clearReviewForm = () => {
@@ -214,7 +212,6 @@ export default function BuyPage() {
     setReviewRating(0);
     setReviewComment("");
     setReviewImages([]);
-    setReviewVideo(null);
     setReviewError("");
   };
 
@@ -252,24 +249,6 @@ export default function BuyPage() {
     event.target.value = "";
   };
 
-  const handleReviewVideoChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    event.target.value = "";
-    if (!file) return;
-    if (!file.type.startsWith("video/")) {
-      setReviewError("Vui lòng chọn tệp video.");
-      return;
-    }
-    if (file.size > 50 * 1024 * 1024) {
-      setReviewError("Video đánh giá phải nhỏ hơn 50 MB.");
-      return;
-    }
-
-    if (reviewVideo) removeReviewAttachment(reviewVideo.previewUrl);
-    setReviewVideo(createReviewAttachment(file));
-    setReviewError("");
-  };
-
   const handleReviewSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!reviewTarget || !user?.email) return;
@@ -282,10 +261,9 @@ export default function BuyPage() {
     setReviewError("");
 
     try {
-      const attachments: ReviewMedia[] = await Promise.all([
-        ...reviewImages.map(({ file }) => uploadReviewMedia(file)),
-        ...(reviewVideo ? [uploadReviewMedia(reviewVideo.file)] : []),
-      ]);
+      const attachments: ReviewMedia[] = await Promise.all(
+        reviewImages.map(({ file }) => uploadReviewMedia(file)),
+      );
       const savedReview = reviewService.save({
         orderId: reviewTarget.order.id,
         productId: reviewTarget.item.productId,
@@ -731,21 +709,10 @@ export default function BuyPage() {
                     onChange={handleReviewImagesChange}
                   />
                 </label>
-                <label className="buy-review-upload-button">
-                  <i className="bi bi-camera-video" aria-hidden="true" />
-                  {reviewVideo ? "Đổi video" : "Thêm video"}
-                  <input
-                    className="buy-review-file-input"
-                    type="file"
-                    accept="video/*"
-                    disabled={isSubmittingReview}
-                    onChange={handleReviewVideoChange}
-                  />
-                </label>
-                <span className="buy-review-upload-hint">Tối đa 8 ảnh, 15 MB/ảnh và 1 video dưới 50 MB</span>
+                <span className="buy-review-upload-hint">Tối đa 8 ảnh, 15 MB/ảnh</span>
               </div>
 
-              {(reviewImages.length > 0 || reviewVideo) && (
+              {reviewImages.length > 0 && (
                 <div className="buy-review-previews">
                   {reviewImages.map((attachment, index) => (
                     <div className="buy-review-preview" key={attachment.previewUrl}>
@@ -763,22 +730,6 @@ export default function BuyPage() {
                       </button>
                     </div>
                   ))}
-                  {reviewVideo && (
-                    <div className="buy-review-video-preview">
-                      <video src={reviewVideo.previewUrl} controls />
-                      <button
-                        type="button"
-                        className="buy-review-remove-video"
-                        disabled={isSubmittingReview}
-                        onClick={() => {
-                          removeReviewAttachment(reviewVideo.previewUrl);
-                          setReviewVideo(null);
-                        }}
-                      >
-                        Xóa video
-                      </button>
-                    </div>
-                  )}
                 </div>
               )}
 

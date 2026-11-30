@@ -1,4 +1,5 @@
-import { Routes, Route } from "react-router-dom";
+import type { ReactNode } from "react";
+import { Navigate, Routes, Route, useLocation } from "react-router-dom";
 
 import MainLayout from "./layouts/MainLayouts";
 import HomePage from "./pages/main-menu/HomePage";
@@ -19,6 +20,22 @@ import AdminAddProductPage from "./pages/admin/AdminAddProductPage";
 import BuyPage from "./pages/main-menu/BuyPage";
 import OrdersPage from "./pages/topbar/OrdersPage";
 import AdminBannersPage from "./pages/admin/AdminBannersPage";
+import useAuth from "./types/useAuth";
+
+function RequireAuth({ children }: { children: ReactNode }) {
+  const { user } = useAuth();
+  const location = useLocation();
+
+  if (user) return children;
+
+  return (
+    <Navigate
+      to="/login"
+      replace
+      state={{ from: `${location.pathname}${location.search}${location.hash}` }}
+    />
+  );
+}
 
 function App() {
   return (
@@ -33,7 +50,7 @@ function App() {
         <Route index element={<HomePage />} />
         <Route path="products" element={<BuyPage />} />
         <Route path="products/:id" element={<ProductDetailPage />} />
-        <Route path="cart" element={<CartPage />} />
+        <Route path="cart" element={<RequireAuth><CartPage /></RequireAuth>} />
         <Route path="orders" element={<OrdersPage />} />
         <Route path="profile" element={<ProfilePage />} />
         <Route path="settings" element={<SettingsPage />} />
