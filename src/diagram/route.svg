@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img" aria-labelledby="title description">
+  <title id="title">Sơ đồ route Japan Shop</title>
+  <desc id="description">Sơ đồ các route được khai báo trong App.tsx, chia thành khu vực cửa hàng và khu vực quản trị.</desc>
+  <defs>
+    <marker id="arrow-green" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4e8b69" />
+    </marker>
+    <marker id="arrow-purple" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7771bd" />
+    </marker>
+    <style>
+      text { font-family: Arial, "Segoe UI", sans-serif; fill: #17243b; }
+      .muted { fill: #657084; }
+      .app-label { fill: #ffffff; }
+      .route { font-size: 16px; font-weight: 700; }
+      .desc { font-size: 14px; }
+      .card { fill: #fff; stroke: #b8d4c3; stroke-width: 1.5; }
+      .admin-card { fill: #fff; stroke: #cbc9e8; stroke-width: 1.5; }
+    </style>
+  </defs>
+  <rect width="1600" height="1000" fill="#f7f8fa" />
+  <text x="800" y="30" text-anchor="middle" font-size="27" font-weight="700">Sơ đồ route Japan Shop</text>
+  <text x="800" y="56" text-anchor="middle" class="muted" font-size="15">Khai báo trong src/App.tsx</text>
+
+  <rect x="620" y="76" width="360" height="62" rx="13" fill="#17243b" />
+  <text x="800" y="115" text-anchor="middle" class="app-label" font-size="21" font-weight="700">App.tsx · Routes</text>
+  <path d="M735 138 V159 H500 V177" fill="none" stroke="#4e8b69" stroke-width="2.5" marker-end="url(#arrow-green)" />
+  <path d="M865 138 V159 H1265 V177" fill="none" stroke="#7771bd" stroke-width="2.5" marker-end="url(#arrow-purple)" />
+
+  <rect x="30" y="178" width="940" height="638" rx="16" fill="#eaf5ef" stroke="#4e8b69" stroke-width="2" />
+  <text x="56" y="214" font-size="20" font-weight="700">MainLayout · Cửa hàng</text>
+  <text x="56" y="240" class="muted" font-size="14">Route cha: / · Sidebar · TopBar · Outlet</text>
+  <text x="56" y="262" class="muted" font-size="14">Ngôn ngữ được chọn ở TopBar</text>
+
+  <g>
+    <rect class="card" x="55" y="284" width="425" height="61" rx="9" />
+    <text class="route" x="72" y="309">/  →  HomePage</text>
+    <text class="desc muted" x="72" y="331">Trang chủ, danh mục và danh sách sản phẩm</text>
+
+    <rect class="card" x="55" y="356" width="425" height="61" rx="9" />
+    <text class="route" x="72" y="381">/products  →  BuyPage</text>
+    <text class="desc muted" x="72" y="403">Trang mua hàng / theo dõi đơn mua</text>
+
+    <rect class="card" x="55" y="428" width="425" height="61" rx="9" />
+    <text class="route" x="72" y="453">/products/:id  →  ProductDetailPage</text>
+    <text class="desc muted" x="72" y="475">Chi tiết sản phẩm theo mã id</text>
+
+    <rect class="card" x="55" y="500" width="425" height="61" rx="9" />
+    <text class="route" x="72" y="525">/cart  →  RequireAuth  →  CartPage</text>
+    <text class="desc muted" x="72" y="547">Chuyển đến đăng nhập nếu chưa đăng nhập</text>
+
+    <rect class="card" x="55" y="572" width="425" height="61" rx="9" />
+    <text class="route" x="72" y="597">/orders  →  OrdersPage</text>
+    <text class="desc muted" x="72" y="619">Đơn hàng của người dùng</text>
+
+    <rect class="card" x="55" y="644" width="425" height="61" rx="9" />
+    <text class="route" x="72" y="669">/profile  →  ProfilePage</text>
+    <text class="desc muted" x="72" y="691">Hồ sơ tài khoản</text>
+
+    <rect class="card" x="510" y="284" width="435" height="61" rx="9" />
+    <text class="route" x="527" y="309">/settings  →  SettingsPage</text>
+    <text class="desc muted" x="527" y="331">Cài đặt người dùng</text>
+
+    <rect class="card" x="510" y="356" width="435" height="61" rx="9" />
+    <text class="route" x="527" y="381">/about  →  AboutPage</text>
+    <text class="desc muted" x="527" y="403">Giới thiệu</text>
+
+    <rect class="card" x="510" y="428" width="435" height="61" rx="9" />
+    <text class="route" x="527" y="453">/news  →  NewsPage</text>
+    <text class="desc muted" x="527" y="475">Tin tức</text>
+
+    <rect class="card" x="510" y="500" width="435" height="61" rx="9" />
+    <text class="route" x="527" y="525">/feedback, /contact  →  ContactPage</text>
+    <text class="desc muted" x="527" y="547">Hai đường dẫn dùng chung trang phản hồi</text>
+
+    <rect class="card" x="510" y="572" width="435" height="61" rx="9" />
+    <text class="route" x="527" y="597">/login  →  LoginPage · AuthLayout</text>
+    <text class="desc muted" x="527" y="619">Biểu mẫu đăng nhập</text>
+
+    <rect class="card" x="510" y="644" width="435" height="61" rx="9" />
+    <text class="route" x="527" y="669">/register  →  RegisterPage · AuthLayout</text>
+    <text class="desc muted" x="527" y="691">Biểu mẫu đăng ký</text>
+
+    <rect x="510" y="716" width="435" height="61" rx="9" fill="#fff8ed" stroke="#e2b66d" stroke-width="1.5" />
+    <text x="527" y="741" class="route" fill="#644b20">*  →  NotFoundPage (404)</text>
+    <text x="527" y="763" class="desc muted">Trang hiện khi đường dẫn không khớp</text>
+  </g>
+
+  <rect x="1000" y="178" width="570" height="430" rx="16" fill="#f0effb" stroke="#7771bd" stroke-width="2" />
+  <text x="1026" y="214" font-size="20" font-weight="700">AdminLayout · Quản trị</text>
+  <text x="1026" y="240" class="muted" font-size="14">Route cha: /admin · chỉ role admin truy cập</text>
+  <text x="1026" y="262" class="muted" font-size="14">Admin TopBar · Admin Sidebar · Outlet</text>
+
+  <rect class="admin-card" x="1025" y="284" width="520" height="66" rx="9" />
+  <text class="route" x="1042" y="310">/admin  →  AdminOrdersPage</text>
+  <text class="desc muted" x="1042" y="334">Quản lý đơn hàng</text>
+
+  <rect class="admin-card" x="1025" y="362" width="520" height="66" rx="9" />
+  <text class="route" x="1042" y="388">/admin/products  →  AdminProductsPage</text>
+  <text class="desc muted" x="1042" y="412">Quản lý sản phẩm</text>
+
+  <rect class="admin-card" x="1025" y="440" width="520" height="66" rx="9" />
+  <text class="route" x="1042" y="466">/admin/products/new  →  AdminAddProductPage</text>
+  <text class="desc muted" x="1042" y="490">Thêm sản phẩm</text>
+
+  <text x="1026" y="552" class="muted" font-size="14">App.tsx hiện chưa khai báo route /admin/feedback.</text>
+
+  <rect x="30" y="850" width="1540" height="86" rx="12" fill="#fff" stroke="#d8dde5" stroke-width="1.5" />
+  <text x="54" y="884" font-size="15" font-weight="700">Ghi chú</text>
+  <text x="140" y="884" font-size="15" class="muted">CheckoutModal là cửa sổ thanh toán, không có route riêng; mở từ CartPage hoặc ProductDetailPage.</text>
+  <text x="140" y="910" font-size="15" class="muted">Trang Cài đặt có route /settings; menu chọn ngôn ngữ nằm trên TopBar và không phải route.</text>
+</svg>
