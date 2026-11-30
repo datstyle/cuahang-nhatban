@@ -382,6 +382,12 @@
   background: #222;
 }
 
+.admin-add-preview-video.product-video-embed {
+  height: auto;
+  max-height: none;
+  aspect-ratio: 16 / 9;
+}
+
 .admin-add-preview-content {
   color: #333;
   font-size: 13px;

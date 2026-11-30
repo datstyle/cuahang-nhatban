@@ -64,6 +64,14 @@
   background: #111;
 }
 
+.product-detail-image-wrap iframe.product-detail-image {
+  height: auto;
+  max-height: none;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  background: #111;
+}
+
 .product-detail-thumbnails {
   display: flex;
   gap: 8px;

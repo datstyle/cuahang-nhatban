@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { isAxiosError } from "axios";
 import { Link, useLocation, useNavigate, useOutletContext, useParams } from "react-router-dom";
 import CheckoutModal from "../../components/CheckoutModal";
+import ProductVideo from "../../components/ProductVideo";
 import type { StorefrontContext } from "../../layouts/MainLayouts";
 import type { Lang, Product } from "../../types";
 import useAuth from "../../types/useAuth";
@@ -416,12 +417,10 @@ export default function ProductDetailPage() {
             <div className="product-media-gallery">
               <div className="product-detail-image-wrap">
                 {activeMedia?.type === "video" ? (
-                  <video
+                  <ProductVideo
                     key={activeMedia.src}
                     src={activeMedia.src}
                     className="product-detail-image"
-                    controls
-                    preload="metadata"
                   />
                 ) : activeMedia ? (
                   <img

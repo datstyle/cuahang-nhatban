@@ -32,7 +32,14 @@ export default function BannerSlot({ slot, label }: BannerSlotProps) {
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
     >
-      <img src={slot.images[current]} alt="" className="banner-slot-image" />
+      {slot.images.map((src, index) => (
+        <img
+          key={`${src}-${index}`}
+          src={src}
+          alt=""
+          className={`banner-slot-image${index === current ? " active" : ""}`}
+        />
+      ))}
     </Link>
   );
 }

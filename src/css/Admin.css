@@ -840,12 +840,20 @@
   border-bottom: 1px solid #eee;
 }
 
-.admin-edit-extra-video video {
+.admin-edit-extra-video video,
+.admin-edit-extra-video iframe {
   display: block;
   width: 100%;
   max-height: 180px;
   margin-top: 12px;
   background: #222;
+}
+
+.admin-edit-extra-video iframe {
+  height: auto;
+  max-height: none;
+  aspect-ratio: 16 / 9;
+  border: 0;
 }
 
 .admin-edit-form .admin-product-form-actions {
