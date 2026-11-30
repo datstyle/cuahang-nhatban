@@ -3,6 +3,10 @@ import type { ProductSoundSettings } from "../types";
 export interface BankAccount {
   id: string;
   bankName: string;
+  bankCode?: string;
+  bankShortName?: string;
+  bankLogo?: string;
+  bankBin?: string;
   accountName: string;
   accountNumber: string;
 }

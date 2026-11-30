@@ -1,10 +1,13 @@
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { Link, Navigate, useLocation } from "react-router-dom";
+import AvatarPicker from "../../components/account/AvatarPicker";
 import { useProductSound } from "../../context/ProductSoundProvider";
+import type { Gender } from "../../context/authContext";
 import useAuth from "../../types/useAuth";
 import type { ProductSoundTheme } from "../../types";
 import { authService } from "../../services/authService";
+import { bankService, type VietQrBank } from "../../services/bankService";
 import {
   settingsService,
   type BankAccount,
@@ -14,7 +17,14 @@ import {
 import { PRODUCT_SOUND_OPTIONS } from "../../utils/productSounds";
 import "../../css/Settings.css";
 
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 const SETTINGS_MENU = [
+  {
+    id: "profile",
+    label: "Hồ sơ của tôi",
+    description: "Cập nhật ảnh đại diện và thông tin cá nhân.",
+  },
   {
     id: "addresses",
     label: "Địa chỉ nhận hàng",
@@ -48,7 +58,7 @@ const SETTINGS_MENU = [
 ] as const;
 
 export default function SettingsPage() {
-  const { user } = useAuth();
+  const { user, updateUser } = useAuth();
   const location = useLocation();
 
   const activeSection =
@@ -65,7 +75,25 @@ export default function SettingsPage() {
     settingsService.load(email),
   );
 
-  const [bankName, setBankName] = useState("");
+  const [profileName, setProfileName] = useState(user?.name ?? "");
+  const [profileEmail, setProfileEmail] = useState(user?.email ?? "");
+  const [profilePhone, setProfilePhone] = useState(user?.phone ?? "");
+  const [profileGender, setProfileGender] = useState<Gender>(
+    user?.gender ?? "",
+  );
+  const [profileBirthday, setProfileBirthday] = useState(
+    user?.birthday ?? "",
+  );
+  const [profileAvatar, setProfileAvatar] = useState(user?.avatar ?? "");
+  const [profileMessage, setProfileMessage] = useState("");
+  const [profileError, setProfileError] = useState("");
+
+  const [banks, setBanks] = useState<VietQrBank[]>([]);
+  const [banksLoading, setBanksLoading] = useState(true);
+  const [banksError, setBanksError] = useState("");
+  const [selectedBankCode, setSelectedBankCode] = useState("");
+  const [bankError, setBankError] = useState("");
+
   const [accountName, setAccountName] = useState("");
   const [accountNumber, setAccountNumber] = useState("");
 
@@ -83,19 +111,116 @@ export default function SettingsPage() {
   const [showBankForm, setShowBankForm] = useState(false);
   const [showAddressForm, setShowAddressForm] = useState(false);
 
+  const loadBanks = useCallback(async () => {
+    setBanksLoading(true);
+    setBanksError("");
+
+    try {
+      setBanks(await bankService.getBanks());
+    } catch (error) {
+      setBanksError(
+        error instanceof Error
+          ? error.message
+          : "Không tải được danh sách ngân hàng.",
+      );
+    } finally {
+      setBanksLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadBanks();
+  }, [loadBanks]);
+
   if (!user) return <Navigate to="/login" replace />;
+
+  const selectedBank = banks.find(
+    (bank) => bank.code === selectedBankCode,
+  );
 
   const saveSettings = (nextSettings: UserSettings) => {
     setSettings(nextSettings);
     settingsService.save(email, nextSettings);
   };
 
+  const handleProfileSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setProfileMessage("");
+    setProfileError("");
+
+    if (!profileName.trim()) {
+      setProfileError("Vui lòng nhập họ tên.");
+      return;
+    }
+
+    if (!EMAIL_REGEX.test(profileEmail.trim())) {
+      setProfileError("Email không hợp lệ.");
+      return;
+    }
+
+    try {
+      const updatedUser = authService.updateProfile(email, {
+        name: profileName.trim(),
+        email: profileEmail.trim().toLowerCase(),
+        phone: profilePhone.trim(),
+        gender: profileGender,
+        birthday: profileBirthday,
+        avatar: profileAvatar,
+      });
+
+      if (!updatedUser) {
+        setProfileError("Không tìm thấy tài khoản để cập nhật.");
+        return;
+      }
+
+      updateUser(updatedUser);
+
+      const nextEmail = updatedUser.email ?? profileEmail.trim().toLowerCase();
+      setProfileName(updatedUser.name ?? profileName);
+      setProfileEmail(nextEmail);
+
+      if (nextEmail.toLowerCase() !== email.toLowerCase()) {
+        settingsService.save(nextEmail, settings);
+      }
+
+      setProfileMessage("Thông tin hồ sơ đã được lưu.");
+    } catch (updateError) {
+      setProfileError(
+        updateError instanceof Error
+          ? updateError.message
+          : "Không thể lưu thông tin hồ sơ.",
+      );
+    }
+  };
+
   const addBankAccount = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    setBankError("");
+
+    const bank = banks.find((item) => item.code === selectedBankCode);
+
+    if (!bank) {
+      setBankError("Vui lòng chọn ngân hàng.");
+      return;
+    }
+
+    if (!accountName.trim()) {
+      setBankError("Vui lòng nhập tên chủ tài khoản.");
+      return;
+    }
+
+    if (accountNumber.trim().length < 6) {
+      setBankError("Số tài khoản cần có ít nhất 6 chữ số.");
+      return;
+    }
 
     const bankAccount: BankAccount = {
       id: String(Date.now()),
-      bankName: bankName.trim(),
+      bankName: bank.name,
+      bankCode: bank.code,
+      bankShortName: bank.shortName,
+      bankLogo: bank.logo,
+      bankBin: bank.bin,
       accountName: accountName.trim(),
       accountNumber: accountNumber.trim(),
     };
@@ -105,7 +230,7 @@ export default function SettingsPage() {
       bankAccounts: [...settings.bankAccounts, bankAccount],
     });
 
-    setBankName("");
+    setSelectedBankCode("");
     setAccountName("");
     setAccountNumber("");
     setShowBankForm(false);
@@ -324,6 +449,124 @@ export default function SettingsPage() {
             <p>{activeSection.description}</p>
           </div>
 
+          {/* Hồ sơ của tôi */}
+          <section
+            className="settings-section"
+            id="profile"
+            aria-label="Hồ sơ của tôi"
+            hidden={activeSection.id !== "profile"}
+          >
+            <div className="settings-profile-head">
+              <AvatarPicker
+                value={profileAvatar}
+                name={profileName}
+                onChange={(value) => {
+                  setProfileAvatar(value);
+                  setProfileMessage("");
+                }}
+              />
+
+              <div className="settings-profile-note">
+                <h3>Ảnh đại diện</h3>
+                <p>
+                  Chọn ảnh, kéo để căn vị trí và dùng thanh trượt để
+                  phóng to. Bấm "Xoá ảnh" để trở về ảnh mặc định.
+                </p>
+              </div>
+            </div>
+
+            <form
+              className="settings-form settings-profile-form"
+              onSubmit={handleProfileSubmit}
+            >
+              <label>
+                Tên hiển thị
+                <input
+                  autoComplete="name"
+                  value={profileName}
+                  onChange={(event) =>
+                    setProfileName(event.target.value)
+                  }
+                  required
+                />
+              </label>
+
+              <label>
+                Email
+                <input
+                  type="email"
+                  autoComplete="email"
+                  value={profileEmail}
+                  onChange={(event) =>
+                    setProfileEmail(event.target.value)
+                  }
+                  required
+                />
+              </label>
+
+              <label>
+                Số điện thoại
+                <input
+                  type="tel"
+                  autoComplete="tel"
+                  value={profilePhone}
+                  onChange={(event) =>
+                    setProfilePhone(event.target.value)
+                  }
+                  placeholder="Thêm số điện thoại"
+                />
+              </label>
+
+              <label>
+                Ngày sinh
+                <input
+                  type="date"
+                  autoComplete="bday"
+                  value={profileBirthday}
+                  onChange={(event) =>
+                    setProfileBirthday(event.target.value)
+                  }
+                />
+              </label>
+
+              <label className="settings-wide">
+                Giới tính
+                <select
+                  value={profileGender}
+                  onChange={(event) =>
+                    setProfileGender(event.target.value as Gender)
+                  }
+                >
+                  <option value="">Chưa chọn</option>
+                  <option value="male">Nam</option>
+                  <option value="female">Nữ</option>
+                  <option value="other">Khác</option>
+                </select>
+              </label>
+
+              {profileError && (
+                <p className="settings-error settings-wide" role="alert">
+                  {profileError}
+                </p>
+              )}
+
+              {profileMessage && (
+                <p
+                  className="settings-success settings-wide"
+                  role="status"
+                >
+                  {profileMessage}
+                </p>
+              )}
+
+              <div className="settings-form-actions settings-wide">
+                <button className="settings-primary" type="submit">
+                  Lưu hồ sơ
+                </button>
+              </div>
+            </form>
+          </section>
+
           {/* Địa chỉ nhận hàng */}
           <section
             className="settings-section"
@@ -501,7 +744,25 @@ export default function SettingsPage() {
                     key={account.id}
                   >
                     <div className="settings-item-info">
-                      <strong>{account.bankName}</strong>
+                      <div className="settings-item-title settings-bank-title">
+                        {account.bankLogo && (
+                          <img
+                            className="settings-bank-logo"
+                            src={account.bankLogo}
+                            alt=""
+                            loading="lazy"
+                          />
+                        )}
+                        <strong>
+                          {account.bankShortName ?? account.bankName}
+                        </strong>
+                      </div>
+
+                      {account.bankShortName &&
+                        account.bankShortName !== account.bankName && (
+                          <span>{account.bankName}</span>
+                        )}
+
                       <span>{account.accountName}</span>
                       <span>
                         •••• {account.accountNumber.slice(-4)}
@@ -533,39 +794,127 @@ export default function SettingsPage() {
                   Thêm tài khoản ngân hàng
                 </h3>
 
-                <label>
+                <label className="settings-wide">
                   Ngân hàng
-                  <input
-                    value={bankName}
-                    onChange={(event) =>
-                      setBankName(event.target.value)
-                    }
+                  <select
+                    value={selectedBankCode}
+                    onChange={(event) => {
+                      setSelectedBankCode(event.target.value);
+                      setBankError("");
+                    }}
+                    disabled={banksLoading || banks.length === 0}
                     required
-                  />
+                  >
+                    <option value="">
+                      {banksLoading
+                        ? "Đang tải danh sách ngân hàng..."
+                        : "Chọn ngân hàng"}
+                    </option>
+
+                    {banks.map((bank) => (
+                      <option key={bank.code} value={bank.code}>
+                        {bank.shortName} — {bank.name}
+                      </option>
+                    ))}
+                  </select>
                 </label>
+
+                {banksError && (
+                  <div className="settings-bank-load-error settings-wide">
+                    <span>{banksError}</span>
+                    <button
+                      className="settings-secondary"
+                      type="button"
+                      onClick={() => void loadBanks()}
+                    >
+                      Thử lại
+                    </button>
+                  </div>
+                )}
+
+                {selectedBank && (
+                  <div className="settings-bank-preview settings-wide">
+                    <div className="settings-bank-card">
+                      <div className="settings-bank-card-top">
+                        <span
+                          className="settings-bank-card-chip"
+                          aria-hidden="true"
+                        />
+                        <img
+                          src={selectedBank.logo}
+                          alt={selectedBank.shortName}
+                          loading="lazy"
+                        />
+                      </div>
+
+                      <span className="settings-bank-card-number">
+                        {accountNumber
+                          ? accountNumber.replace(
+                              /(\d{4})(?=\d)/g,
+                              "$1 ",
+                            )
+                          : "•••• •••• •••• ••••"}
+                      </span>
+
+                      <div className="settings-bank-card-bottom">
+                        <span>
+                          {accountName.trim().toUpperCase() ||
+                            "TÊN CHỦ TÀI KHOẢN"}
+                        </span>
+                        <span>{selectedBank.shortName}</span>
+                      </div>
+                    </div>
+
+                    <div className="settings-bank-meta">
+                      <strong>{selectedBank.shortName}</strong>
+                      <span>{selectedBank.name}</span>
+                      <small>
+                        Mã: {selectedBank.code} · BIN:{" "}
+                        {selectedBank.bin}
+                      </small>
+                    </div>
+                  </div>
+                )}
 
                 <label>
                   Chủ tài khoản
                   <input
+                    autoComplete="name"
                     value={accountName}
                     onChange={(event) =>
                       setAccountName(event.target.value)
                     }
+                    placeholder="NGUYEN VAN A"
                     required
                   />
                 </label>
 
-                <label className="settings-wide">
+                <label>
                   Số tài khoản
                   <input
                     inputMode="numeric"
+                    autoComplete="off"
                     value={accountNumber}
                     onChange={(event) =>
-                      setAccountNumber(event.target.value)
+                      setAccountNumber(
+                        event.target.value
+                          .replace(/[^\d]/g, "")
+                          .slice(0, 24),
+                      )
                     }
+                    placeholder="0123456789"
                     required
                   />
                 </label>
+
+                {bankError && (
+                  <p
+                    className="settings-error settings-wide"
+                    role="alert"
+                  >
+                    {bankError}
+                  </p>
+                )}
 
                 <div className="settings-form-actions settings-wide">
                   <button
@@ -573,9 +922,10 @@ export default function SettingsPage() {
                     type="button"
                     onClick={() => {
                       setShowBankForm(false);
-                      setBankName("");
+                      setSelectedBankCode("");
                       setAccountName("");
                       setAccountNumber("");
+                      setBankError("");
                     }}
                   >
                     Hủy
@@ -584,6 +934,7 @@ export default function SettingsPage() {
                   <button
                     className="settings-primary"
                     type="submit"
+                    disabled={banksLoading || banks.length === 0}
                   >
                     Lưu tài khoản
                   </button>

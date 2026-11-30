@@ -1,6 +1,7 @@
-import { useRef, useState } from "react";
-import type { ChangeEvent, FormEvent } from "react";
+import { useState } from "react";
+import type { FormEvent } from "react";
 import { Navigate } from "react-router-dom";
+import AvatarPicker from "../../components/account/AvatarPicker";
 import useAuth from "../../types/useAuth";
 import { authService } from "../../services/authService";
 import "../../css/Profile.css";
@@ -9,7 +10,6 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function ProfilePage() {
   const { user, updateUser } = useAuth();
-  const fileInputRef = useRef<HTMLInputElement>(null);
   const [name, setName] = useState(user?.name ?? "");
   const [email, setEmail] = useState(user?.email ?? "");
   const [phone, setPhone] = useState(user?.phone ?? "");
@@ -20,28 +20,6 @@ export default function ProfilePage() {
   const [error, setError] = useState("");
 
   if (!user) return <Navigate to="/login" replace />;
-
-  const handleAvatarChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-
-    if (!file.type.startsWith("image/")) {
-      setError("Vui lòng chọn file ảnh.");
-      return;
-    }
-
-    if (file.size > 1024 * 1024) {
-      setError("Ảnh đại diện cần nhỏ hơn 1 MB.");
-      return;
-    }
-
-    const reader = new FileReader();
-    reader.onload = () => {
-      setAvatar(String(reader.result));
-      setError("");
-    };
-    reader.readAsDataURL(file);
-  };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -143,20 +121,20 @@ export default function ProfilePage() {
         </div>
 
         <aside className="profile-avatar-section">
-          <div className="profile-avatar">
-            {avatar ? <img src={avatar} alt="Ảnh đại diện" /> : <i className="bi bi-person" />}
-          </div>
-          <input
-            ref={fileInputRef}
-            className="profile-file-input"
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            onChange={handleAvatarChange}
+          <AvatarPicker
+            value={avatar}
+            name={name}
+            onChange={(value) => {
+              setAvatar(value);
+              setError("");
+              setMessage("");
+            }}
           />
-          <button type="button" className="profile-pick-avatar" onClick={() => fileInputRef.current?.click()}>
-            Chọn ảnh
-          </button>
-          <p>Dung lượng tối đa 1 MB<br />Định dạng: JPG, PNG, WEBP</p>
+          <p>
+            Ảnh được lưu trong trình duyệt.
+            <br />
+            Kéo ảnh để căn vị trí, bấm "Xoá ảnh" để về ảnh mặc định.
+          </p>
         </aside>
 
         <div className="profile-actions">
