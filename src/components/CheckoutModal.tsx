@@ -6,6 +6,7 @@ import type { StorefrontContext } from "../layouts/MainLayouts";
 import { cartService } from "../services/cartService";
 import { orderService } from "../services/orderService";
 import type { OrderPaymentStatus } from "../services/orderService";
+import { ProductService } from "../services/productService";
 import { settingsService } from "../services/settingsService";
 import type { CartItem } from "../types";
 import { getCategoryLabel, getProductDisplay } from "../utils/localize";
@@ -66,6 +67,7 @@ export default function CheckoutModal({ productIds, voucherCode = "", onClose }:
   const [currentVoucher, setCurrentVoucher] = useState(voucherCode);
   const [note, setNote] = useState("");
   const [notice, setNotice] = useState("");
+  const [isPlacingOrder, setIsPlacingOrder] = useState(false);
 
   const selectedAddress = savedAddresses.find((address) => address.id === selectedAddressId);
   const subtotal = items.reduce(
@@ -145,44 +147,96 @@ export default function CheckoutModal({ productIds, voucherCode = "", onClose }:
     placeOrder("Thanh toán khi nhận hàng", "unpaid");
   };
 
-  const placeOrder = (method: string, paymentStatus: OrderPaymentStatus) => {
-    if (!selectedAddress) return;
-    orderService.create({
-      id: transferReference,
-      userEmail: user?.email?.trim().toLowerCase() ?? "",
-      customerName: selectedAddress.recipient,
-      phone: selectedAddress.phone,
-      address: selectedAddress.address,
-      paymentMethod: method,
-      paymentStatus,
-      status: "pending",
-      subtotal,
-      shippingTotal,
-      additionalServiceTotal,
-      total,
-      items: items.map((item) => {
-        const serviceKey = additionalServices[item.product.id] ?? "basic";
-        const service = ADDITIONAL_SERVICES[serviceKey];
+  const placeOrder = async (method: string, paymentStatus: OrderPaymentStatus) => {
+    if (!selectedAddress || isPlacingOrder) return;
 
-        return {
-          productId: item.product.id,
-          name: getProductDisplay(item.product, language).name,
-          image: item.product.image,
-          shopName: `${getCategoryLabel(item.product.category, categories, language)} Shop`,
-          unitPrice: item.product.price,
-          quantity: item.quantity,
-          additionalService: service.label,
-          additionalServiceFee: service.fee * item.quantity,
-        };
-      }),
+    setIsPlacingOrder(true);
+    setNotice("");
+
+    const requestedQuantities = new Map<string, number>();
+    items.forEach((item) => {
+      requestedQuantities.set(
+        item.product.id,
+        (requestedQuantities.get(item.product.id) ?? 0) + item.quantity,
+      );
     });
 
-    cartService.removeItems(productIds);
-    navigate("/products", {
-      state: { justPlacedOrderId: transferReference },
-    });
+    const updatedStocks: { productId: string; previousStock: number }[] = [];
+    const restoreStock = async () => {
+      await Promise.allSettled(
+        updatedStocks.map(({ productId, previousStock }) =>
+          ProductService.updateStock(productId, previousStock),
+        ),
+      );
+    };
+
+    try {
+      const currentProducts = await Promise.all(
+        Array.from(requestedQuantities.keys()).map((productId) =>
+          ProductService.getById(productId),
+        ),
+      );
+
+      for (const product of currentProducts) {
+        const requested = requestedQuantities.get(product.id) ?? 0;
+        if (product.stock < requested) {
+          throw new Error(
+            `Sản phẩm “${getProductDisplay(product, language).name}” chỉ còn ${product.stock} sản phẩm trong kho. Vui lòng cập nhật giỏ hàng.`,
+          );
+        }
+      }
+
+      for (const product of currentProducts) {
+        const requested = requestedQuantities.get(product.id) ?? 0;
+        updatedStocks.push({ productId: product.id, previousStock: product.stock });
+        await ProductService.updateStock(product.id, product.stock - requested);
+      }
+
+      orderService.create({
+        id: transferReference,
+        userEmail: user?.email?.trim().toLowerCase() ?? "",
+        customerName: selectedAddress.recipient,
+        phone: selectedAddress.phone,
+        address: selectedAddress.address,
+        paymentMethod: method,
+        paymentStatus,
+        status: "pending",
+        subtotal,
+        shippingTotal,
+        additionalServiceTotal,
+        total,
+        items: items.map((item) => {
+          const serviceKey = additionalServices[item.product.id] ?? "basic";
+          const service = ADDITIONAL_SERVICES[serviceKey];
+
+          return {
+            productId: item.product.id,
+            name: getProductDisplay(item.product, language).name,
+            image: item.product.image,
+            shopName: `${getCategoryLabel(item.product.category, categories, language)} Shop`,
+            unitPrice: item.product.price,
+            quantity: item.quantity,
+            additionalService: service.label,
+            additionalServiceFee: service.fee * item.quantity,
+          };
+        }),
+      });
+
+      cartService.removeItems(productIds);
+      navigate("/products", {
+        state: { justPlacedOrderId: transferReference },
+      });
+    } catch (error) {
+      if (updatedStocks.length > 0) await restoreStock();
+      setNotice(
+        error instanceof Error
+          ? error.message
+          : "Không thể cập nhật tồn kho để tạo đơn hàng. Vui lòng thử lại.",
+      );
+    } finally {
+      setIsPlacingOrder(false);
+    }
   };
-
   const confirmTransfer = () => placeOrder("Chuyển khoản", "paid");
 
   if (items.length === 0) return null;
@@ -425,9 +479,9 @@ export default function CheckoutModal({ productIds, voucherCode = "", onClose }:
             <button
               type="submit"
               className="checkout-modal-submit"
-              disabled={!selectedAddress || !acceptedTerms}
+              disabled={!selectedAddress || !acceptedTerms || isPlacingOrder}
             >
-              Thanh toán
+              {isPlacingOrder ? "Đang xử lý..." : "Thanh toán"}
             </button>
           </aside>
         </form>
@@ -466,8 +520,9 @@ export default function CheckoutModal({ productIds, voucherCode = "", onClose }:
                   <div><dt>Số tiền</dt><dd>{formatVnd(total)}</dd></div>
                   <div><dt>Nội dung</dt><dd>{transferMemo}</dd></div>
                 </dl>
-                <button type="button" onClick={confirmTransfer}>
-                  Tôi đã chuyển khoản
+                {notice && <p className="checkout-modal-notice" role="status">{notice}</p>}
+                <button type="button" onClick={confirmTransfer} disabled={isPlacingOrder}>
+                  {isPlacingOrder ? "Đang xử lý..." : "Tôi đã chuyển khoản"}
                 </button>
                 <p className="checkout-transfer-demo-note">
                   Bản demo sẽ xác nhận thành công sau khi bạn bấm nút. Website chưa tự đối soát giao dịch với ngân hàng.

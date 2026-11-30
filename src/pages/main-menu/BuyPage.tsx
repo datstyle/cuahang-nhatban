@@ -1,9 +1,12 @@
-import { useEffect, useState } from "react";
-import type { FormEvent } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { ChangeEvent, FormEvent } from "react";
 import { useLocation } from "react-router-dom";
 import useAuth from "../../types/useAuth";
 import { ORDER_UPDATED_EVENT, orderService } from "../../services/orderService";
 import type { OrderStatus, ShopOrder } from "../../services/orderService";
+import { reviewService, REVIEW_UPDATED_EVENT } from "../../services/reviewService";
+import type { ProductReview, ReviewMedia } from "../../services/reviewService";
+import { uploadReviewMedia } from "../../services/imageHostingService";
 import "../../css/BuyPage.css";
 
 type OrderTab =
@@ -30,6 +33,12 @@ interface OrderRow {
   order: ShopOrder;
   item: ShopOrder["items"][number];
   statusTab: OrderTab;
+  review?: ProductReview;
+}
+
+interface ReviewAttachment {
+  file: File;
+  previewUrl: string;
 }
 
 const orderTabs: { id: OrderTab; label: string }[] = [
@@ -95,6 +104,7 @@ export default function BuyPage() {
   const routeState = location.state as { justPlacedOrderId?: string } | null;
   const justPlacedOrderId = routeState?.justPlacedOrderId;
   const [orders, setOrders] = useState<ShopOrder[]>([]);
+  const [reviews, setReviews] = useState<ProductReview[]>([]);
   const [activeTab, setActiveTab] = useState<OrderTab>(() =>
     justPlacedOrderId ? "awaiting-confirmation" : "all",
   );
@@ -105,20 +115,39 @@ export default function BuyPage() {
   const [cancellationReason, setCancellationReason] = useState("");
   const [cancellationNote, setCancellationNote] = useState("");
   const [selectedOrder, setSelectedOrder] = useState<ShopOrder | null>(null);
+  const [reviewTarget, setReviewTarget] = useState<{
+    order: ShopOrder;
+    item: ShopOrder["items"][number];
+  } | null>(null);
+  const [reviewRating, setReviewRating] = useState(0);
+  const [reviewComment, setReviewComment] = useState("");
+  const [reviewImages, setReviewImages] = useState<ReviewAttachment[]>([]);
+  const [reviewVideo, setReviewVideo] = useState<ReviewAttachment | null>(null);
+  const [reviewError, setReviewError] = useState("");
+  const [isSubmittingReview, setIsSubmittingReview] = useState(false);
+  const previewUrls = useRef(new Set<string>());
 
   useEffect(() => {
     const loadOrders = () => {
       setOrders(user?.email ? orderService.getByUserEmail(user.email) : []);
+      setReviews(user?.email ? reviewService.getByUserEmail(user.email) : []);
     };
 
     loadOrders();
     window.addEventListener("storage", loadOrders);
     window.addEventListener(ORDER_UPDATED_EVENT, loadOrders);
+    window.addEventListener(REVIEW_UPDATED_EVENT, loadOrders);
     return () => {
       window.removeEventListener("storage", loadOrders);
       window.removeEventListener(ORDER_UPDATED_EVENT, loadOrders);
+      window.removeEventListener(REVIEW_UPDATED_EVENT, loadOrders);
     };
   }, [user?.email]);
+
+  useEffect(() => () => {
+    previewUrls.current.forEach((url) => URL.revokeObjectURL(url));
+    previewUrls.current.clear();
+  }, []);
 
   const updateFilter = (key: keyof OrderFilters, value: string) => {
     setFilters((current) => ({ ...current, [key]: value }));
@@ -169,8 +198,134 @@ export default function BuyPage() {
     closeCancellationDialog();
   };
 
+  const openReviewDialog = (order: ShopOrder, item: ShopOrder["items"][number]) => {
+    setReviewTarget({ order, item });
+    setReviewRating(0);
+    setReviewComment("");
+    setReviewError("");
+    setReviewImages([]);
+    setReviewVideo(null);
+  };
+
+  const clearReviewForm = () => {
+    previewUrls.current.forEach((url) => URL.revokeObjectURL(url));
+    previewUrls.current.clear();
+    setReviewTarget(null);
+    setReviewRating(0);
+    setReviewComment("");
+    setReviewImages([]);
+    setReviewVideo(null);
+    setReviewError("");
+  };
+
+  const createReviewAttachment = (file: File): ReviewAttachment => {
+    const previewUrl = URL.createObjectURL(file);
+    previewUrls.current.add(previewUrl);
+    return { file, previewUrl };
+  };
+
+  const removeReviewAttachment = (previewUrl: string) => {
+    URL.revokeObjectURL(previewUrl);
+    previewUrls.current.delete(previewUrl);
+  };
+
+  const handleReviewImagesChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(event.target.files ?? []);
+    const availableSlots = Math.max(0, 8 - reviewImages.length);
+    const validFiles = files.filter((file) => file.type.startsWith("image/"));
+    const smallFiles = validFiles.filter((file) => file.size <= 15 * 1024 * 1024);
+
+    if (validFiles.length !== files.length) {
+      setReviewError("Chỉ có thể thêm tệp hình ảnh ở mục này.");
+    } else if (smallFiles.length !== validFiles.length) {
+      setReviewError("Mỗi ảnh đánh giá phải nhỏ hơn 15 MB.");
+    } else if (files.length > availableSlots) {
+      setReviewError("Bạn có thể đính kèm tối đa 8 ảnh.");
+    } else {
+      setReviewError("");
+    }
+
+    setReviewImages((current) => [
+      ...current,
+      ...smallFiles.slice(0, availableSlots).map(createReviewAttachment),
+    ]);
+    event.target.value = "";
+  };
+
+  const handleReviewVideoChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    if (!file.type.startsWith("video/")) {
+      setReviewError("Vui lòng chọn tệp video.");
+      return;
+    }
+    if (file.size > 50 * 1024 * 1024) {
+      setReviewError("Video đánh giá phải nhỏ hơn 50 MB.");
+      return;
+    }
+
+    if (reviewVideo) removeReviewAttachment(reviewVideo.previewUrl);
+    setReviewVideo(createReviewAttachment(file));
+    setReviewError("");
+  };
+
+  const handleReviewSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!reviewTarget || !user?.email) return;
+    if (reviewRating < 1 || reviewRating > 5) {
+      setReviewError("Vui lòng chọn số sao đánh giá.");
+      return;
+    }
+
+    setIsSubmittingReview(true);
+    setReviewError("");
+
+    try {
+      const attachments: ReviewMedia[] = await Promise.all([
+        ...reviewImages.map(({ file }) => uploadReviewMedia(file)),
+        ...(reviewVideo ? [uploadReviewMedia(reviewVideo.file)] : []),
+      ]);
+      const savedReview = reviewService.save({
+        orderId: reviewTarget.order.id,
+        productId: reviewTarget.item.productId,
+        productName: reviewTarget.item.name,
+        shopName: reviewTarget.item.shopName,
+        userEmail: user.email,
+        rating: reviewRating,
+        comment: reviewComment.trim(),
+        media: attachments,
+      });
+
+      if (!savedReview) {
+        setReviewError("Không lưu được đánh giá hoặc sản phẩm này đã được đánh giá.");
+        return;
+      }
+
+      setReviews(reviewService.getByUserEmail(user.email));
+      setActiveTab("reviewed");
+      clearReviewForm();
+    } catch (error) {
+      setReviewError(
+        error instanceof Error ? error.message : "Không gửi được đánh giá. Vui lòng thử lại.",
+      );
+    } finally {
+      setIsSubmittingReview(false);
+    }
+  };
+
   const rows: OrderRow[] = orders.flatMap((order) =>
-    order.items.map((item) => ({ order, item, statusTab: getOrderTab(order) })),
+    order.items.map((item) => {
+      const review = reviews.find(
+        (savedReview) => savedReview.orderId === order.id && savedReview.productId === item.productId,
+      );
+      return {
+        order,
+        item,
+        review,
+        statusTab: review ? "reviewed" : getOrderTab(order),
+      };
+    }),
   );
 
   const visibleRows = rows.filter(({ order, item, statusTab }) => {
@@ -334,7 +489,7 @@ export default function BuyPage() {
               </tr>
             </thead>
             <tbody>
-              {visibleRows.map(({ order, item }) => (
+              {visibleRows.map(({ order, item, review }) => (
                 <tr key={`${order.id}-${item.productId}`}>
                   <td>
                     <div className="buy-product-cell">
@@ -370,6 +525,15 @@ export default function BuyPage() {
                         onClick={() => openCancellationDialog(order.id)}
                       >
                         Hủy đơn hàng
+                      </button>
+                    ) : order.status === "completed" ? (
+                      <button
+                        type="button"
+                        className="buy-order-action buy-order-action-details"
+                        disabled={Boolean(review)}
+                        onClick={() => openReviewDialog(order, item)}
+                      >
+                        {review ? "Đã đánh giá" : "Đánh giá"}
                       </button>
                     ) : (
                       <button
@@ -461,6 +625,181 @@ export default function BuyPage() {
                   disabled={!cancellationReason || (cancellationReason === "Lý do khác" && !cancellationNote.trim())}
                 >
                   Xác nhận hủy
+                </button>
+              </div>
+            </form>
+          </section>
+        </div>
+      )}
+
+      {reviewTarget && (
+        <div
+          className="buy-modal-backdrop"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget && !isSubmittingReview) clearReviewForm();
+          }}
+        >
+          <section
+            className="buy-dialog buy-review-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="product-review-title"
+          >
+            <button
+              type="button"
+              className="buy-dialog-close"
+              aria-label="Đóng"
+              disabled={isSubmittingReview}
+              onClick={clearReviewForm}
+            >
+              <i className="bi bi-x-lg" aria-hidden="true" />
+            </button>
+            <h2 id="product-review-title">Đánh giá sản phẩm</h2>
+            <div className="buy-review-product">
+              {reviewTarget.item.image
+                ? <img src={reviewTarget.item.image} alt="" />
+                : <i className="bi bi-image" aria-hidden="true" />}
+              <div>
+                <strong>{reviewTarget.item.name}</strong>
+                <span>{reviewTarget.item.shopName}</span>
+              </div>
+            </div>
+
+            <form onSubmit={handleReviewSubmit}>
+              <fieldset className="buy-review-rating">
+                <legend>Chất lượng sản phẩm</legend>
+                <div className="buy-review-stars">
+                  {Array.from({ length: 5 }, (_, index) => {
+                    const star = index + 1;
+                    return (
+                      <button
+                        type="button"
+                        key={star}
+                        aria-label={`${star} sao`}
+                        aria-pressed={reviewRating === star}
+                        disabled={isSubmittingReview}
+                        data-sound-hover="true"
+                        data-sound-click="true"
+                        onClick={() => setReviewRating(star)}
+                      >
+                        <i className={`bi ${star <= reviewRating ? "bi-star-fill" : "bi-star"}`} />
+                      </button>
+                    );
+                  })}
+                </div>
+                <span>{reviewRating ? `${reviewRating}/5 sao` : "Chọn số sao"}</span>
+              </fieldset>
+
+              <label className="buy-dialog-field buy-review-comment">
+                <span>Bình luận</span>
+                <textarea
+                  value={reviewComment}
+                  onChange={(event) => setReviewComment(event.target.value)}
+                  placeholder="Chia sẻ trải nghiệm của bạn về sản phẩm..."
+                  maxLength={1000}
+                  rows={4}
+                  disabled={isSubmittingReview}
+                />
+              </label>
+
+              <div className="buy-review-emoji-picker" aria-label="Thêm biểu tượng">
+                {[
+                  "😊", "😍", "🥰", "👍", "❤️", "✨",
+                ].map((emoji) => (
+                  <button
+                    type="button"
+                    key={emoji}
+                    aria-label={`Thêm ${emoji}`}
+                    disabled={isSubmittingReview}
+                    onClick={() => setReviewComment((comment) => `${comment}${comment ? " " : ""}${emoji}`)}
+                  >
+                    {emoji}
+                  </button>
+                ))}
+              </div>
+
+              <div className="buy-review-upload-actions">
+                <label className="buy-review-upload-button">
+                  <i className="bi bi-image" aria-hidden="true" />
+                  Thêm ảnh ({reviewImages.length}/8)
+                  <input
+                    className="buy-review-file-input"
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    disabled={isSubmittingReview || reviewImages.length >= 8}
+                    onChange={handleReviewImagesChange}
+                  />
+                </label>
+                <label className="buy-review-upload-button">
+                  <i className="bi bi-camera-video" aria-hidden="true" />
+                  {reviewVideo ? "Đổi video" : "Thêm video"}
+                  <input
+                    className="buy-review-file-input"
+                    type="file"
+                    accept="video/*"
+                    disabled={isSubmittingReview}
+                    onChange={handleReviewVideoChange}
+                  />
+                </label>
+                <span className="buy-review-upload-hint">Tối đa 8 ảnh, 15 MB/ảnh và 1 video dưới 50 MB</span>
+              </div>
+
+              {(reviewImages.length > 0 || reviewVideo) && (
+                <div className="buy-review-previews">
+                  {reviewImages.map((attachment, index) => (
+                    <div className="buy-review-preview" key={attachment.previewUrl}>
+                      <img src={attachment.previewUrl} alt={`Ảnh đánh giá ${index + 1}`} />
+                      <button
+                        type="button"
+                        aria-label={`Xóa ảnh ${index + 1}`}
+                        disabled={isSubmittingReview}
+                        onClick={() => {
+                          removeReviewAttachment(attachment.previewUrl);
+                          setReviewImages((images) => images.filter((image) => image !== attachment));
+                        }}
+                      >
+                        <i className="bi bi-x-lg" aria-hidden="true" />
+                      </button>
+                    </div>
+                  ))}
+                  {reviewVideo && (
+                    <div className="buy-review-video-preview">
+                      <video src={reviewVideo.previewUrl} controls />
+                      <button
+                        type="button"
+                        className="buy-review-remove-video"
+                        disabled={isSubmittingReview}
+                        onClick={() => {
+                          removeReviewAttachment(reviewVideo.previewUrl);
+                          setReviewVideo(null);
+                        }}
+                      >
+                        Xóa video
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {reviewError && <p className="buy-review-error" role="alert">{reviewError}</p>}
+
+              <div className="buy-dialog-actions">
+                <button
+                  type="button"
+                  className="buy-dialog-secondary"
+                  disabled={isSubmittingReview}
+                  onClick={clearReviewForm}
+                >
+                  Để sau
+                </button>
+                <button
+                  type="submit"
+                  className="buy-dialog-primary"
+                  disabled={isSubmittingReview || reviewRating === 0}
+                  data-sound-click="true"
+                >
+                  {isSubmittingReview ? "Đang gửi..." : "Gửi đánh giá"}
                 </button>
               </div>
             </form>

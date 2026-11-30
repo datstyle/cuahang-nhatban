@@ -240,7 +240,7 @@ export default function AdminAddProductPage() {
     try {
       const selectedImages = await Promise.all(
         selectedFiles.map((file) =>
-          imageFileToDataUrl(file, { maxDimension: 1400, quality: 0.85 }),
+            imageFileToDataUrl(file, { maxDimension: 1400, quality: 0.85 }),
         ),
       );
       setAdditionalImages((current) =>

@@ -26,6 +26,31 @@ export const isCloudinaryConfigured = (): boolean => {
   );
 };
 
+export const uploadReviewMedia = async (
+  file: File,
+): Promise<{ type: "image" | "video"; url: string; name: string }> => {
+  const { cloudName, uploadPreset } = getCloudinaryConfig();
+  const body = new FormData();
+  body.append("file", file);
+  body.append("upload_preset", uploadPreset);
+
+  const response = await fetch(
+    `https://api.cloudinary.com/v1_1/${encodeURIComponent(cloudName)}/auto/upload`,
+    { method: "POST", body },
+  );
+  const result = await response.json() as CloudinaryUploadResponse;
+
+  if (!response.ok || !result.secure_url) {
+    throw new Error(result.error?.message || `Không tải được tệp đánh giá (${response.status}).`);
+  }
+
+  return {
+    type: file.type.startsWith("video/") ? "video" : "image",
+    url: result.secure_url,
+    name: file.name,
+  };
+};
+
 export const uploadProductImage = async (source: string): Promise<string> => {
   if (!isDataImage(source)) return source;
 

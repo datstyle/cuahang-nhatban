@@ -43,12 +43,13 @@ const loadOrders = (): ShopOrder[] => {
   }
 };
 
-const saveOrders = (orders: ShopOrder[]) => {
+const saveOrders = (orders: ShopOrder[]): boolean => {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
     window.dispatchEvent(new Event(ORDER_UPDATED_EVENT));
+    return true;
   } catch {
-    return;
+    return false;
   }
 };
 
@@ -65,7 +66,9 @@ export const orderService = {
       ...order,
       createdAt: new Date().toISOString(),
     };
-    saveOrders([createdOrder, ...loadOrders()]);
+    if (!saveOrders([createdOrder, ...loadOrders()])) {
+      throw new Error("Không thể lưu đơn hàng trên thiết bị này.");
+    }
     return createdOrder;
   },
 

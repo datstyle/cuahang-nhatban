@@ -514,63 +514,59 @@
   font-weight: 700;
 }
 
-@media (max-width: 1050px) {
-  .product-related-grid {
-    grid-template-columns: repeat(4, minmax(0, 220px));
-  }
-
-  .product-detail-grid {
-    grid-template-columns: minmax(220px, 0.85fr) minmax(280px, 1.15fr);
-  }
-
-  .product-detail-side {
-    grid-column: 1 / -1;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+.product-review-list {
+  display: grid;
+  gap: 16px;
+  margin-top: 20px;
 }
 
-@media (max-width: 700px) {
-  .product-related-grid {
-    grid-template-columns: repeat(2, minmax(0, 220px));
-  }
-
-  .product-detail-page {
-    padding: 16px 12px 28px;
-  }
-
-  .product-detail-grid {
-    grid-template-columns: 1fr;
-    gap: 16px;
-    padding: 14px;
-  }
-
-  .product-detail-image-wrap,
-  .product-detail-image-placeholder {
-    min-height: 240px;
-  }
-
-  .product-detail-image {
-    max-height: 340px;
-  }
-
-  .product-detail-side {
-    grid-column: auto;
-    grid-template-columns: 1fr;
-  }
-
-  .product-detail-section {
-    padding: 16px;
-  }
-
-  .product-detail-description-layout {
-    grid-template-columns: 1fr;
-    gap: 24px;
-  }
+.product-review-item {
+  padding-top: 16px;
+  border-top: 1px solid #e5e5e5;
 }
 
-@media (max-width: 420px) {
-  .product-related-grid {
-    grid-template-columns: minmax(0, 220px);
-  }
+.product-review-item header {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: #444;
+}
+
+.product-review-item time {
+  color: #707070;
+  font-size: 0.82rem;
+}
+
+.product-review-item-stars {
+  display: flex;
+  gap: 3px;
+  margin: 8px 0;
+  color: #e7a900;
+}
+
+.product-review-item > p {
+  margin: 0;
+  color: #444;
+  white-space: pre-wrap;
+}
+
+.product-review-media {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.product-review-media img,
+.product-review-media video {
+  width: 100px;
+  height: 100px;
+  border: 1px solid #e5e5e5;
+  border-radius: 4px;
+  background: #f7f7f7;
+  object-fit: cover;
+}
+
+.product-review-media video {
+  object-fit: contain;
 }

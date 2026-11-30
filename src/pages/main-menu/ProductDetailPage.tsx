@@ -7,6 +7,8 @@ import type { Lang, Product } from "../../types";
 import { ProductService } from "../../services/productService";
 import { cartService } from "../../services/cartService";
 import { getCategoryLabel, getProductDisplay } from "../../utils/localize";
+import {reviewService, REVIEW_UPDATED_EVENT} from "../../services/reviewService";
+import type { ProductReview } from "../../services/reviewService";
 import "../../css/ProductDetail.css";
 
 type ShippingMethod = "standard" | "express";
@@ -172,6 +174,7 @@ export default function ProductDetailPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
+  const [reviews, setReviews] = useState<ProductReview[]>([]);
 
   useEffect(() => {
     let isActive = true;
@@ -258,6 +261,20 @@ export default function ProductDetailPage() {
     };
   }, [product]);
 
+    useEffect(() => {
+    const loadReviews= () => {
+      setReviews(id ? reviewService.getByProductId(id): []);
+    };
+    loadReviews();
+    window.addEventListener(REVIEW_UPDATED_EVENT, loadReviews);
+    window.addEventListener("storage", loadReviews);
+
+    return () => {
+      window.removeEventListener(REVIEW_UPDATED_EVENT, loadReviews);
+      window.removeEventListener("storage", loadReviews);
+    };
+  }, [id]);
+
   const display = product && getProductDisplay(product, language);
   const videoSource = product?.video?.trim() ?? "";
   const mediaItems: ProductMedia[] = product
@@ -335,6 +352,9 @@ export default function ProductDetailPage() {
     cartService.addItem(product, quantity, shippingMethod);
     setCheckoutOpen(true);
   };
+
+  const averageRating = reviews.length ? reviews.reduce((Sum, review) => Sum + review.rating, 0) / reviews.length: 0;
+
 
   return (
     <main className="product-detail-page">
@@ -422,10 +442,20 @@ export default function ProductDetailPage() {
               <div className="product-detail-rating-summary">
                 <span className="product-review-stars" aria-hidden="true">
                   {Array.from({ length: 5 }, (_, index) => (
-                    <i className="bi bi-star" key={index} />
+                    <i
+                      key={index}
+                      className={`bi ${
+                        index < Math.round(averageRating) ? "bi-star-fill" : "bi-star"
+                      }`}
+                    />
                   ))}
                 </span>
-                <span>Chưa có đánh giá</span>
+
+                <span>
+                  {reviews.length
+                    ? `${averageRating.toFixed(1)} · ${reviews.length} đánh giá`
+                    : "Chưa có đánh giá"}
+                </span>
               </div>
 
               <div className="product-detail-price">{display.price}</div>
@@ -567,17 +597,71 @@ export default function ProductDetailPage() {
           </section>
 
           <section className="product-detail-section product-reviews">
-            <h2>Đánh giá sản phẩm</h2>
-            <div className="product-reviews-summary">
-              <strong>0.0</strong>
-              <span className="product-review-stars" aria-label="Chưa có đánh giá">
-                {Array.from({ length: 5 }, (_, index) => (
-                  <i className="bi bi-star" key={index} aria-hidden="true" />
-                ))}
-              </span>
-              <span>Chưa có đánh giá</span>
-            </div>
-            <p className="product-reviews-empty">Sản phẩm chưa có nhận xét nào.</p>
+              <h2>Đánh giá sản phẩm</h2>
+
+              <div className="product-reviews-summary">
+                <strong>{reviews.length ? averageRating.toFixed(1) : "0.0"}</strong>
+                <span className="product-review-stars" aria-hidden="true">
+                  {Array.from({ length: 5 }, (_, index) => (
+                    <i
+                      key={index}
+                      className={`bi ${
+                        index < Math.round(averageRating) ? "bi-star-fill" : "bi-star"
+                      }`}
+                    />
+                  ))}
+                </span>
+                <span>{reviews.length} đánh giá</span>
+              </div>
+
+              {reviews.length === 0 ? (
+                <p className="product-reviews-empty">Sản phẩm chưa có nhận xét nào.</p>
+              ) : (
+                <div className="product-review-list">
+                  {reviews.map((review) => (
+                    <article className="product-review-item" key={review.id}>
+                      <header>
+                        <strong>{review.userEmail.split("@")[0] || "Khách hàng"}</strong>
+                        <time>
+                          {new Date(review.createdAt).toLocaleDateString("vi-VN")}
+                        </time>
+                      </header>
+
+                      <div className="product-review-item-stars" aria-label={`${review.rating} sao`}>
+                        {Array.from({ length: 5 }, (_, index) => (
+                          <i
+                            key={index}
+                            className={`bi ${
+                              index < review.rating ? "bi-star-fill" : "bi-star"
+                            }`}
+                          />
+                        ))}
+                      </div>
+
+                      {review.comment && <p>{review.comment}</p>}
+
+                      {review.media.length > 0 && (
+                        <div className="product-review-media">
+                          {review.media.map((media) =>
+                            media.type === "image" ? (
+                              <a
+                                href={media.url}
+                                target="_blank"
+                                rel="noreferrer"
+                                key={media.url}
+                              >
+                                <img src={media.url} alt={media.name} />
+                              </a>
+                            ) : (
+                              <video src={media.url} controls key={media.url} />
+                            ),
+                          )}
+                        </div>
+                      )}
+                    </article>
+                  ))}
+                </div>
+              )}
           </section>
 
           {relatedProducts.length > 0 && (

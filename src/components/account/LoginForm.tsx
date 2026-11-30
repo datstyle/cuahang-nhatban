@@ -1,24 +1,18 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { Link } from "react-router-dom";
-import { GoogleLogin, GoogleOAuthProvider } from "@react-oauth/google";
 import useAuth from "../../types/useAuth";
-import useToast from "../../types/useToast";
 import PasswordInput from "./PasswordInput";
 import { authService } from "../../services/authService";
 
 export default function LoginForm() {
   const { login } = useAuth();
-  const { showToast } = useToast();
-
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [remember, setRemember] = useState(false);
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
 
   const canSubmit = Boolean(email.trim() && password);
-  const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -38,41 +32,6 @@ export default function LoginForm() {
     login(account, remember);
   };
 
-  const handleGoogleLogin = async (credential?: string) => {
-    if (!credential) {
-      setError("Không thể đăng nhập bằng Google.");
-      return;
-    }
-
-    setLoading(true);
-    setError("");
-
-    try {
-      const response = await fetch(
-        "http://localhost:3001/api/auth/google",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ credential }),
-        }
-      );
-
-      if (!response.ok) {
-        throw new Error("Đăng nhập thất bại");
-      }
-
-      const data = await response.json();
-
-      login(data.account, remember);
-      showToast("Đăng nhập Google thành công");
-    } catch {
-      setError("Không thể đăng nhập Google. Chúng tôi sẽ làm xong chức này nhanh nhất có thể");
-    } finally {
-      setLoading(false);
-    }
-  };
 
   return (
     <form className="auth-form" onSubmit={handleSubmit}>
@@ -125,7 +84,7 @@ export default function LoginForm() {
         className="auth-submit"
         data-sound-hover="true"
         data-sound-click="true"
-        disabled={!canSubmit || loading}
+        disabled={!canSubmit}
       >
         <i className="bi bi-box-arrow-in-right"></i>
         Đăng nhập
@@ -136,34 +95,17 @@ export default function LoginForm() {
       </div>
 
       <div className="auth-google">
-        {googleClientId ? (
-          <GoogleOAuthProvider clientId={googleClientId}>
-            <GoogleLogin
-              onSuccess={(response) =>
-                handleGoogleLogin(response.credential)
-              }
-              onError={() =>
-                setError("Đăng nhập Google không thành công.")
-              }
-              theme="outline"
-              shape="pill"
-              size="large"
-              text="signin_with"
-              width="280"
-            />
-          </GoogleOAuthProvider>
-        ) : (
-          <button type="button" className="google-button" disabled>
-            Đăng nhập bằng Google
-          </button>
-        )}
+        <button type="button" className="google-button" disabled>
+          <svg className="google-button-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.49 12.27c0-.78-.07-1.53-.2-2.27H12v4.51h6.44a5.5 5.5 0 0 1-2.39 3.61v3h3.87c2.27-2.09 3.57-5.16 3.57-8.85Z" />
+            <path fill="#34A853" d="M12 24c3.24 0 5.96-1.08 7.95-2.92l-3.87-3c-1.08.72-2.45 1.15-4.08 1.15-3.13 0-5.79-2.11-6.74-4.96H1.26v3.09A12 12 0 0 0 12 24Z" />
+            <path fill="#FBBC05" d="M5.26 14.27a7.2 7.2 0 0 1 0-4.54V6.64H1.26a12 12 0 0 0 0 10.72l4-3.09Z" />
+            <path fill="#EA4335" d="M12 4.77c1.77 0 3.36.61 4.61 1.82l3.45-3.45A11.56 11.56 0 0 0 12 0 12 12 0 0 0 1.26 6.64l4 3.09C6.21 6.88 8.87 4.77 12 4.77Z" />
+          </svg>
+          Đăng nhập bằng Google
+        </button>
       </div>
 
-      {loading && (
-        <p className="auth-loading">
-          Đang đăng nhập...
-        </p>
-      )}
     </form>
   );
 }

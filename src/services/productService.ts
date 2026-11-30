@@ -70,6 +70,14 @@ export const ProductService = {
         const { data } = await api.patch<Product>(`${productUrl}/${id}`, hostedUpdates, { timeout: 30000 });
         return data;
     },
+    updateStock: async (id: string, stock: number): Promise<Product> => {
+        const { data } = await api.patch<Product>(
+            `${productUrl}/${id}`,
+            { stock },
+            { timeout: 30000 },
+        );
+        return data;
+    },
     replace: async (product: Product): Promise<Product> => {
         const hostedProduct = await uploadProductImages(product);
         const { data } = await api.put<Product>(
