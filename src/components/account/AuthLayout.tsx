@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import "../../css/login.css";
 
 interface AuthLayoutProps {
@@ -12,17 +12,18 @@ export default function AuthLayout({
   children,
 }: AuthLayoutProps) {
   const isLogin = mode === "login";
+  const location = useLocation();
 
   return (
     <div className="auth-page">
       <div className="auth-card">
         <section className="auth-form-side">
           <div className="auth-tabs">
-            <Link to="/login" className={isLogin ? "on" : ""}>
+            <Link to="/login" state={location.state} className={isLogin ? "on" : ""}>
               Đăng nhập
             </Link>
 
-            <Link to="/register" className={!isLogin ? "on" : ""}>
+            <Link to="/register" state={location.state} className={!isLogin ? "on" : ""}>
               Đăng ký
             </Link>
           </div>
@@ -34,7 +35,7 @@ export default function AuthLayout({
               ? "Bạn chưa có tài khoản?"
               : "Bạn đã có tài khoản?"}
 
-            <Link to={isLogin ? "/register" : "/login"}>
+            <Link to={isLogin ? "/register" : "/login"} state={location.state}>
               {isLogin ? "Đăng ký" : "Đăng nhập"}
             </Link>
           </p>

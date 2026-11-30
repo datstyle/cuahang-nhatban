@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { isAxiosError } from "axios";
-import { Link, useOutletContext, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useOutletContext, useParams } from "react-router-dom";
 import CheckoutModal from "../../components/CheckoutModal";
 import type { StorefrontContext } from "../../layouts/MainLayouts";
 import type { Lang, Product } from "../../types";
+import useAuth from "../../types/useAuth";
 import { ProductService } from "../../services/productService";
 import { cartService } from "../../services/cartService";
 import { getCategoryLabel, getProductDisplay } from "../../utils/localize";
@@ -164,6 +165,9 @@ const formatVnd = (amount: number) => `${amount.toLocaleString("vi-VN")} ₫`;
 export default function ProductDetailPage() {
   const { language, categories } = useOutletContext<StorefrontContext>();
   const { id } = useParams<{ id: string }>();
+  const { user } = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
   const [product, setProduct] = useState<Product | null>(null);
   const [relatedProducts, setRelatedProducts] = useState<Product[]>([]);
   const [activeMediaIndex, setActiveMediaIndex] = useState(0);
@@ -342,12 +346,24 @@ export default function ProductDetailPage() {
   };
 
   const addToCart = () => {
+    if (!user) {
+      navigate("/login", {
+        state: { from: `${location.pathname}${location.search}${location.hash}` },
+      });
+      return;
+    }
     if (!product || product.stock < 1) return;
     cartService.addItem(product, quantity, shippingMethod);
     setNotice(`Đã thêm ${quantity} sản phẩm vào giỏ hàng.`);
   };
 
   const buyNow = () => {
+    if (!user) {
+      navigate("/login", {
+        state: { from: `${location.pathname}${location.search}${location.hash}` },
+      });
+      return;
+    }
     if (!product || product.stock < 1) return;
     cartService.addItem(product, quantity, shippingMethod);
     setCheckoutOpen(true);
