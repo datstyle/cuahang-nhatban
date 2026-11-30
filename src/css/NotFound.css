@@ -1,0 +1,67 @@
+.not-found-page {
+  --not-found-accent: #ff5a00;
+  --not-found-font: "Chakra Petch", Consolas, "Courier New", monospace;
+  --not-found-image-size: 180px; /*đổi kích thước ảnh*/
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100vh - 64px);
+  padding: 24px 16px;
+  background: #f2f2f2;
+}
+
+.not-found-card {
+  width: 100%;
+  max-width: 640px;
+  padding: 40px 24px;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 8%);
+  text-align: center;
+}
+
+.not-found-title {
+  margin: 0 0 16px;
+  color: var(--not-found-accent);
+  font-family: var(--not-found-font);
+  font-size: clamp(1.5rem, 4.5vw, 2.4rem);
+  font-weight: 700;
+}
+
+.not-found-image {
+  display: block;
+  width: var(--not-found-image-size);
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto 16px;
+  image-rendering: pixelated; /* giữ nét ảnh pixel khi phóng to */
+}
+
+.not-found-message {
+  margin: 0 0 16px;
+  color: #333;
+}
+
+
+.not-found-button {
+  display: inline-block;
+  padding: 6px 24px;
+  border: 2px solid var(--not-found-accent);
+  border-radius: 999px;
+  color: var(--not-found-accent);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.not-found-button:hover {
+  background: var(--not-found-accent);
+  color: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .not-found-button {
+    transition: none;
+  }
+}

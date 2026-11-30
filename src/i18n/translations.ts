@@ -63,6 +63,10 @@ const vi = {
 
   "home.categoryList": "Danh sách",
   "home.banners": "Banner quảng cáo",
+
+  "notFound.title": "Ôi, lỗi rồi X_X | 404",
+  "notFound.message": "Xin hãy trở về trang trước hoặc trở về trang chủ",
+  "notFound.home": "trở về trang chủ",
 } as const;
 
 export type TranslationKey = keyof typeof vi;
@@ -130,6 +134,10 @@ const en: Messages = {
   "cart.remove": "Remove",
   "home.categoryList": "Categories",
   "home.banners": "Promotional banners",
+
+  "notFound.title": "Oops, something broke X_X | 404",
+  "notFound.message": "Please go back or return to the home page",
+  "notFound.home": "back to home",
 };
 
 const ja: Messages = {
@@ -195,6 +203,11 @@ const ja: Messages = {
 
   "home.categoryList": "カテゴリ一覧",
   "home.banners": "広告バナー",
+
+  "notFound.title": "あれ、エラーです X_X | 404",
+  "notFound.message": "前のページに戻るか、ホームに戻ってください",
+  "notFound.home": "ホームに戻る",
+
 };
 
 export const translations: Record<Lang, Messages> = { vi, en, ja };
