@@ -2,7 +2,7 @@ import type { HomeMedia } from "../types";
 
 // File này được ghi tự động khi admin bấm "Đặt làm mặc định" (chỉ chạy được bằng npm run dev).
 // Nhớ commit file này cùng thư mục public/images và public/videos.
-export const HOME_MEDIA_VERSION = 1796026995687;
+export const HOME_MEDIA_VERSION = 1796028686311;
 
 export const homeMediaDefaults: HomeMedia = {
   "banners": [
@@ -67,5 +67,5 @@ export const homeMediaDefaults: HomeMedia = {
       ]
     }
   ],
-  "videoSrc": "/videos/1796026426994-5zrt4g.mp4"
+  "videoSrc": "/videos/1796028682749-7u0tkq.mp4"
 };
