@@ -47,7 +47,7 @@
                     <mxGeometry height="30" width="247.58095238095237" x="10.209523809523809" y="468" as="geometry"/>
                 </mxCell>
                 <mxCell id="VfGKdjBP79SV12Xi2zlC-15" parent="1" style="rounded=1;whiteSpace=wrap;html=1;container=1;collapsible=0;verticalAlign=top;align=left;spacingLeft=14;spacingTop=8;fontStyle=1;fontSize=14;fillColor=#eeedfe;strokeColor=#534ab7;" value="AdminLayout · Trang quản trị" vertex="1">
-                    <mxGeometry height="218" width="300" x="500" y="120" as="geometry"/>
+                    <mxGeometry height="180" width="300" x="500" y="120" as="geometry"/>
                 </mxCell>
                 <mxCell id="VfGKdjBP79SV12Xi2zlC-16" parent="VfGKdjBP79SV12Xi2zlC-15" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#534ab7;align=left;spacingLeft=10;fontSize=12;" value="/admin  →  AdminOrdersPage" vertex="1">
                     <mxGeometry height="30" width="268" x="16" y="50" as="geometry"/>
@@ -55,11 +55,8 @@
                 <mxCell id="VfGKdjBP79SV12Xi2zlC-17" parent="VfGKdjBP79SV12Xi2zlC-15" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#534ab7;align=left;spacingLeft=10;fontSize=12;" value="/admin/products  →  AdminProductsPage" vertex="1">
                     <mxGeometry height="30" width="268" x="16" y="88" as="geometry"/>
                 </mxCell>
-                <mxCell id="VfGKdjBP79SV12Xi2zlC-18" parent="VfGKdjBP79SV12Xi2zlC-15" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#534ab7;align=left;spacingLeft=10;fontSize=12;" value="/admin/products/new  →  AdminSectionPage" vertex="1">
+                <mxCell id="VfGKdjBP79SV12Xi2zlC-18" parent="VfGKdjBP79SV12Xi2zlC-15" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#534ab7;align=left;spacingLeft=10;fontSize=12;" value="/admin/products/new  →  AdminAddProductPage" vertex="1">
                     <mxGeometry height="30" width="268" x="16" y="126" as="geometry"/>
-                </mxCell>
-                <mxCell id="VfGKdjBP79SV12Xi2zlC-19" parent="VfGKdjBP79SV12Xi2zlC-15" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#534ab7;align=left;spacingLeft=10;fontSize=12;" value="/admin/feedback  →  AdminSectionPage" vertex="1">
-                    <mxGeometry height="30" width="268" x="16" y="164" as="geometry"/>
                 </mxCell>
                 <mxCell id="VfGKdjBP79SV12Xi2zlC-20" edge="1" parent="1" source="VfGKdjBP79SV12Xi2zlC-1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;" target="VfGKdjBP79SV12Xi2zlC-2">
                     <mxGeometry relative="1" as="geometry"/>

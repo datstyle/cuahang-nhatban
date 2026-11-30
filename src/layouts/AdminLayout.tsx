@@ -13,11 +13,11 @@ const adminLinks = [
   { label: "Q.lý sản phẩm", to: "/admin/products", icon: "bi-box-seam" },
   { label: "Thêm sản phẩm", to: "/admin/products/new", icon: "bi-plus-square" },
   { label: "Banner & video", to: "/admin/banners", icon: "bi-images" },
-  { label: "Phản hồi khách hàng", to: "/admin/feedback", icon: "bi-chat-left-text" },
 ];
 
 export default function AdminLayout() {
   const { user } = useAuth();
+  const [searchInput, setSearchInput] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
 
   if (!user || user.role !== "admin") {
@@ -26,6 +26,7 @@ export default function AdminLayout() {
 
   const handleSearch = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    setSearchTerm(searchInput.trim());
   };
 
   return (
@@ -34,10 +35,10 @@ export default function AdminLayout() {
         <Link className="admin-brand" to="/">Japan Shop</Link>
         <form className="admin-search" onSubmit={handleSearch}>
           <input
-            value={searchTerm}
-            onChange={(event) => setSearchTerm(event.target.value)}
-            placeholder="Tìm theo mã đơn, tên người nhận, số điện thoại"
-            aria-label="Tìm đơn hàng"
+            value={searchInput}
+            onChange={(event) => setSearchInput(event.target.value)}
+            placeholder="Tìm đơn hàng hoặc sản phẩm"
+            aria-label="Tìm đơn hàng hoặc sản phẩm"
           />
           <button type="submit">Tìm kiếm</button>
         </form>
@@ -55,7 +56,7 @@ export default function AdminLayout() {
               <NavLink
                 key={item.to}
                 to={item.to}
-                end={item.to === "/admin"}
+                end
                 data-sound-hover="true"
                 data-sound-click="true"
                 className={({ isActive }) =>

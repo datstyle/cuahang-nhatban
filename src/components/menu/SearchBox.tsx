@@ -1,7 +1,6 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import useLanguage from "../../hooks/useLanguage";
 
 export default function SearchBox() {
   const [keyword, setKeyword] = useState("");
@@ -16,19 +15,17 @@ export default function SearchBox() {
       search: searchTerm ? `?search=${encodeURIComponent(searchTerm)}` : "",
       hash: "#products",
     });
-    
   };
-  const { t } = useLanguage();
 
   return (
     <form className="topbar-search" data-sound-hover="true" onSubmit={handleSubmit}>
       <input
         type="text"
-        placeholder={t("search.placeholder")}
+        placeholder="Đồ cosplay genshin...."
         value={keyword}
         onChange={(event) => setKeyword(event.target.value)}
       />
-      <button type="submit" data-sound-click="true">{t("search.button")}</button>
+      <button type="submit" data-sound-click="true">Tìm kiếm</button>
     </form>
   );
 }

@@ -29,16 +29,41 @@ const priceFormatters = {
   ja: new Intl.NumberFormat("ja-JP", { style: "currency", currency: "JPY" }),
 };
 
+const VND_PER_USD = 27_000;
+const VND_PER_JPY = 179;
+
+export function convertVndPrice(amount: number) {
+  return {
+    usd: Math.round((amount / VND_PER_USD) * 100) / 100,
+    jpy: Math.round(amount / VND_PER_JPY),
+  };
+}
+
+export function formatPriceByLanguage(amountVnd: number, lang: Lang): string {
+  const converted = convertVndPrice(amountVnd);
+  const amount = lang === "vi"
+    ? amountVnd
+    : lang === "en"
+      ? converted.usd
+      : converted.jpy;
+
+  return priceFormatters[lang].format(amount);
+}
+
 export function getProductDisplay(product: Product, lang: Lang) {
   const translations = {
-    vi: { name: product.name, description: product.description, price: product.price },
-    en: { name: product.nameEn, description: product.descriptionEn, price: product.priceUsd },
-    ja: { name: product.nameJa, description: product.descriptionJa, price: product.priceJpy },
+    vi: { name: product.name, description: product.description },
+    en: { name: product.nameEn, description: product.descriptionEn },
+    ja: { name: product.nameJa, description: product.descriptionJa },
   };
-  const { name, description, price } = translations[lang];
-  const formattedPrice = price == null
-    ? priceFormatters.vi.format(product.price)
-    : priceFormatters[lang].format(price);
+  const { name, description } = translations[lang];
+  const converted = convertVndPrice(product.price);
+  const price = lang === "vi"
+    ? product.price
+    : lang === "en"
+      ? product.priceUsd ?? converted.usd
+      : product.priceJpy ?? converted.jpy;
+  const formattedPrice = priceFormatters[lang].format(price);
 
   return {
     name: name || product.name,
