@@ -67,6 +67,7 @@ const vi = {
   "notFound.title": "Ôi, lỗi rồi X_X | 404",
   "notFound.message": "Xin hãy trở về trang trước hoặc trở về trang chủ",
   "notFound.home": "trở về trang chủ",
+  "loading.title": "Đợi xíu nha ^_^ | Loading",
 } as const;
 
 export type TranslationKey = keyof typeof vi;
@@ -138,6 +139,7 @@ const en: Messages = {
   "notFound.title": "Oops, something broke X_X | 404",
   "notFound.message": "Please go back or return to the home page",
   "notFound.home": "back to home",
+  "loading.title": "Hang on a sec ^_^ | Loading",
 };
 
 const ja: Messages = {
@@ -207,7 +209,7 @@ const ja: Messages = {
   "notFound.title": "あれ、エラーです X_X | 404",
   "notFound.message": "前のページに戻るか、ホームに戻ってください",
   "notFound.home": "ホームに戻る",
-
+  "loading.title": "ちょっと待ってね ^_^ | Loading",
 };
 
 export const translations: Record<Lang, Messages> = { vi, en, ja };
