@@ -20,6 +20,7 @@ import AdminBannersPage from "./pages/admin/AdminBannersPage";
 import BuyPage from "./pages/main-menu/BuyPage";
 import OrdersPage from "./pages/topbar/OrdersPage";
 import useAuth from "./types/useAuth";
+import ProductListPage from "./pages/main-menu/ProductListPage";
 
 function RequireAuth({ children }: { children: ReactNode }) {
   const { user } = useAuth();
@@ -59,7 +60,9 @@ function App() {
         <Route path="*" element={<NotFoundPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
-        
+        <Route path="product-list" element={<ProductListPage />} />
+        <Route path="products" element={<BuyPage />} />
+        <Route path="products/:id" element={<ProductDetailPage />} />
       </Route>
     </Routes>
   );

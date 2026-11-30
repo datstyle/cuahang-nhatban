@@ -245,11 +245,6 @@ export default function AdminBannersPage() {
         <button type="button" className="btn btn-outline-secondary" onClick={handleReset}>
           Quay về mặc định
         </button>
-
-        <p>
-          "Lưu thay đổi" chỉ áp dụng trên trình duyệt này. "Đặt làm mặc định" ghi vào dự án để
-          máy khác cũng thấy (cần commit).
-        </p>
       </div>
       
     </section>
