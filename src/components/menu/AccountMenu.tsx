@@ -3,9 +3,11 @@ import { useNavigate } from "react-router-dom";
 import useClickOutside from "./useClickOutside";
 import useAuth from "../../types/useAuth";
 import type { AuthUser } from "../../context/authContext";
+import useLanguage from "../../hooks/useLanguage";
+import type { TranslationKey } from "../../i18n/translations";
 
 interface MenuItem {
-  label: string;
+  labelKey: TranslationKey;
   icon: string;
   to: string;
   red?: boolean;
@@ -13,23 +15,23 @@ interface MenuItem {
 
 const ADMIN_ITEMS: MenuItem[] = [
   {
-    label: "Trang Quản Lý Admin",
+    labelKey: "account.adminHome",
     icon: "bi-person-gear",
     to: "/admin",
     red: true,
   },
   {
-    label: "Quản Lý Sản Phẩm",
+    labelKey: "account.adminProducts",
     icon: "bi-boxes",
     to: "/admin/products",
   },
 ];
 
 const USER_ITEMS: MenuItem[] = [
-  { label: "Hồ sơ của tôi", icon: "bi-person-vcard", to: "/profile" },
-  { label: "Giỏ hàng của tôi", icon: "bi-cart-fill", to: "/cart" },
+  { labelKey: "account.profile", icon: "bi-person-vcard", to: "/profile" },
+  { labelKey: "account.cart", icon: "bi-cart-fill", to: "/cart" },
   {
-    label: "Lịch sử mua hàng",
+    labelKey: "account.orders",
     icon: "bi-clipboard-check-fill",
     to: "/orders",
   },
@@ -49,6 +51,7 @@ const DEMO_USER: AuthUser = {
 
 export default function AccountMenu() {
   const { user, login, logout } = useAuth();
+  const { t } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
@@ -102,7 +105,7 @@ export default function AccountMenu() {
         <div className="account-popup">
           {!user ? (
             <>
-              <p className="account-hint">Chọn tài khoản demo</p>
+              <p className="account-hint">{t("account.demoHint")}</p>
               <button
                 type="button"
                 className="account-item"
@@ -111,7 +114,7 @@ export default function AccountMenu() {
                 onClick={() => handleLogin(DEMO_ADMIN)}
               >
                 <i className="bi bi-person-gear" />
-                <span>Đăng nhập Admin</span>
+                <span>{t("account.loginAdmin")}</span>
               </button>
               <button
                 type="button"
@@ -121,7 +124,7 @@ export default function AccountMenu() {
                 onClick={() => handleLogin(DEMO_USER)}
               >
                 <i className="bi bi-person" />
-                <span>Đăng nhập Người dùng</span>
+                <span>{t("account.loginUser")}</span>
               </button>
             </>
           ) : (
@@ -138,7 +141,7 @@ export default function AccountMenu() {
                       onClick={() => handleNavigate(item.to)}
                     >
                       <i className={`bi ${item.icon}`} />
-                      <span>{item.label}</span>
+                      <span>{t(item.labelKey)}</span>
                     </button>
                   ))}
                   <div className="account-divider" />
@@ -153,7 +156,7 @@ export default function AccountMenu() {
                 onClick={handleLogout}
               >
                 <i className="bi bi-box-arrow-right" />
-                <span>Đăng xuất</span>
+                <span>{t("account.logout")}</span>
               </button>
             </>
           )}

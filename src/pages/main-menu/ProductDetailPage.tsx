@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { isAxiosError } from "axios";
 import { Link, useLocation, useNavigate, useOutletContext, useParams } from "react-router-dom";
 import CheckoutModal from "../../components/CheckoutModal";
+import ProductVideo from "../../components/ProductVideo";
 import type { StorefrontContext } from "../../layouts/MainLayouts";
 import type { Lang, Product } from "../../types";
 import useAuth from "../../types/useAuth";
@@ -10,6 +11,8 @@ import { cartService } from "../../services/cartService";
 import { getCategoryLabel, getProductDisplay } from "../../utils/localize";
 import {reviewService, REVIEW_UPDATED_EVENT} from "../../services/reviewService";
 import type { ProductReview } from "../../services/reviewService";
+import Loading from "../../components/Loading";
+import NotFoundPage from "../NotFoundPage";
 import "../../css/ProductDetail.css";
 
 type ShippingMethod = "standard" | "express";
@@ -176,6 +179,7 @@ export default function ProductDetailPage() {
   const [notice, setNotice] = useState("");
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [notFound, setNotFound] = useState(false);
   const [error, setError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
   const [reviews, setReviews] = useState<ProductReview[]>([]);
@@ -185,12 +189,13 @@ export default function ProductDetailPage() {
 
     const loadProduct = async () => {
       if (!id) {
-        setError("Không tìm thấy mã sản phẩm.");
+        setNotFound(true);
         setIsLoading(false);
         return;
       }
 
       setIsLoading(true);
+      setNotFound(false);
       setError("");
       setProduct(null);
       setQuantity(1);
@@ -201,6 +206,11 @@ export default function ProductDetailPage() {
         const data = await ProductService.getById(id);
         if (!isActive) return;
 
+        if (!data) {
+          setNotFound(true);
+          return;
+        }
+
         if (data.status === "pending" || data.status === "hidden") {
           setError("Sản phẩm này chưa được hiển thị trên cửa hàng.");
         } else {
@@ -209,11 +219,11 @@ export default function ProductDetailPage() {
       } catch (requestError) {
         if (!isActive) return;
 
-        setError(
-          isAxiosError(requestError) && requestError.response?.status === 404
-            ? "Không tìm thấy sản phẩm này."
-            : "Không tải được thông tin sản phẩm. Vui lòng thử lại.",
-        );
+        if (isAxiosError(requestError) && requestError.response?.status === 404) {
+          setNotFound(true);
+        } else {
+          setError("Không tải được thông tin sản phẩm. Vui lòng thử lại.");
+        }
       } finally {
         if (isActive) setIsLoading(false);
       }
@@ -371,6 +381,9 @@ export default function ProductDetailPage() {
 
   const averageRating = reviews.length ? reviews.reduce((Sum, review) => Sum + review.rating, 0) / reviews.length: 0;
 
+  if (!isLoading && notFound) {
+    return <NotFoundPage />;
+  }
 
   return (
     <main className="product-detail-page">
@@ -380,10 +393,7 @@ export default function ProductDetailPage() {
       </Link>
 
       {isLoading && (
-        <div className="product-detail-state" role="status">
-          <span className="spinner-border text-danger" aria-hidden="true" />
-          <span>Đang tải thông tin sản phẩm...</span>
-        </div>
+        <Loading fullPage message="Đang tải thông tin sản phẩm..." />
       )}
 
       {!isLoading && error && (
@@ -407,12 +417,10 @@ export default function ProductDetailPage() {
             <div className="product-media-gallery">
               <div className="product-detail-image-wrap">
                 {activeMedia?.type === "video" ? (
-                  <video
+                  <ProductVideo
                     key={activeMedia.src}
                     src={activeMedia.src}
                     className="product-detail-image"
-                    controls
-                    preload="metadata"
                   />
                 ) : activeMedia ? (
                   <img

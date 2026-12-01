@@ -4,6 +4,7 @@ import { Link, NavLink, Navigate, Outlet } from "react-router-dom";
 import useAuth from "../types/useAuth";
 import "../css/Admin.css";
 
+
 export interface AdminOutletContext {
   searchTerm: string;
 }
@@ -12,6 +13,8 @@ const adminLinks = [
   { label: "Q.lý đơn hàng", to: "/admin", icon: "bi-receipt" },
   { label: "Q.lý sản phẩm", to: "/admin/products", icon: "bi-box-seam" },
   { label: "Thêm sản phẩm", to: "/admin/products/new", icon: "bi-plus-square" },
+  { label: "Banner & video", to: "/admin/banners", icon: "bi-images" },
+  { label: "Thống kê", to: "/admin/stats", icon: "bi-bar-chart-line" },
 ];
 
 export default function AdminLayout() {

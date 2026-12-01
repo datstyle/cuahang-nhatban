@@ -840,12 +840,20 @@
   border-bottom: 1px solid #eee;
 }
 
-.admin-edit-extra-video video {
+.admin-edit-extra-video video,
+.admin-edit-extra-video iframe {
   display: block;
   width: 100%;
   max-height: 180px;
   margin-top: 12px;
   background: #222;
+}
+
+.admin-edit-extra-video iframe {
+  height: auto;
+  max-height: none;
+  aspect-ratio: 16 / 9;
+  border: 0;
 }
 
 .admin-edit-form .admin-product-form-actions {
@@ -1012,4 +1020,186 @@
   cursor: not-allowed;
 }
 
+@media (max-width: 1000px) {
+  .admin-topbar {
+    flex-wrap: wrap;
+    gap: 12px 18px;
+    padding: 12px 20px;
+  }
+
+  .admin-search {
+    order: 3;
+    width: 100%;
+    flex: 1 0 100%;
+  }
+
+  .admin-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-sidebar {
+    border-right: 0;
+    border-bottom: 1px solid #eee;
+  }
+
+  .admin-sidebar h2 {
+    padding: 16px 20px 10px;
+  }
+
+  .admin-sidebar nav {
+    flex-direction: row;
+    gap: 4px;
+    padding: 0 12px 10px;
+    overflow-x: auto;
+  }
+
+  .admin-nav-link {
+    flex: 0 0 auto;
+    min-height: 44px;
+    padding: 0 14px;
+    border-bottom: 2px solid transparent;
+    border-left: 0;
+    white-space: nowrap;
+  }
+
+  .admin-nav-link:hover,
+  .admin-nav-link.active {
+    border-bottom-color: #ee3028;
+    border-left-color: transparent;
+  }
+
+  .admin-content {
+    padding: 24px 20px;
+  }
+
+  .admin-edit-layout {
+    grid-template-columns: minmax(160px, 0.7fr) minmax(0, 1.3fr);
+    gap: 20px;
+  }
+}
+
+@media (max-width: 640px) {
+  .admin-topbar {
+    gap: 10px;
+    padding: 10px 12px;
+  }
+
+  .admin-brand {
+    font-size: 1.25rem;
+  }
+
+  .admin-home {
+    font-size: 0.75rem;
+  }
+
+  .admin-search {
+    height: 42px;
+  }
+
+  .admin-search input {
+    padding: 0 12px;
+    font-size: 0.9rem;
+  }
+
+  .admin-search button {
+    min-width: 88px;
+    padding: 0 10px;
+  }
+
+  .admin-sidebar h2 {
+    padding: 12px 14px 8px;
+    font-size: 1rem;
+  }
+
+  .admin-sidebar nav {
+    padding-inline: 8px;
+  }
+
+  .admin-nav-link {
+    min-height: 40px;
+    gap: 7px;
+    padding-inline: 10px;
+    font-size: 0.85rem;
+  }
+
+  .admin-content {
+    padding: 18px 12px;
+  }
+
+  .admin-page-heading h1,
+  .admin-placeholder h1 {
+    font-size: 1.35rem;
+  }
+
+  .admin-order-tabs,
+  .admin-product-tabs {
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  .admin-table-wrap {
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+
+  .admin-edit-backdrop,
+  .admin-modal-backdrop {
+    padding: 8px;
+  }
+
+  .admin-product-modal {
+    max-height: calc(100dvh - 16px);
+    border-radius: 6px;
+  }
+
+  .admin-product-modal .admin-edit-header {
+    padding: 14px 16px;
+  }
+
+  .admin-edit-body {
+    padding: 16px;
+  }
+
+  .admin-edit-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .admin-edit-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-edit-form .admin-product-form-actions {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 12px 16px;
+  }
+
+  .admin-edit-form .admin-product-delete {
+    margin-right: auto;
+  }
+
+  .admin-edit-form .admin-detail-button,
+  .admin-edit-form .admin-product-save {
+    min-width: 0;
+    padding-inline: 12px;
+  }
+
+  .admin-order-modal {
+    max-height: calc(100dvh - 16px);
+    padding: 16px;
+    overflow-y: auto;
+  }
+
+  .admin-order-modal dl {
+    grid-template-columns: minmax(90px, 0.7fr) minmax(0, 1.3fr);
+    gap: 10px;
+    font-size: 0.9rem;
+  }
+
+  .admin-order-status-editor > div {
+    flex-wrap: wrap;
+  }
+}
 

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
 import { isAxiosError } from "axios";
 import { useOutletContext, useSearchParams } from "react-router-dom";
+import ProductVideo from "../../components/ProductVideo";
 import type { AdminOutletContext } from "../../layouts/AdminLayout";
 import type { Product } from "../../types";
 import { ProductService } from "../../services/productService";
@@ -768,16 +769,16 @@ export default function AdminProductsPage() {
                   <section className="admin-edit-extra-video">
                     <h3>Video sản phẩm</h3>
                     <label className="admin-edit-field">
-                      <span>Đường dẫn video (tối đa 1 video)</span>
+                      <span>Link YouTube hoặc URL video (tối đa 1 video)</span>
                       <input
                         type="text"
                         value={form.video}
-                        placeholder="https://...mp4 hoặc /videos/..."
+                        placeholder="Link YouTube hoặc URL video .mp4"
                         onChange={(event) => updateFormField("video", event.target.value)}
                       />
                     </label>
                     {form.video.trim() && (
-                      <video controls preload="metadata" src={form.video} />
+                      <ProductVideo src={form.video.trim()} />
                     )}
                   </section>
                   )}

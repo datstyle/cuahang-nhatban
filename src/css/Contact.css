@@ -236,3 +236,101 @@
   background: #b52b38;
 }
 
+@media (max-width: 900px) {
+  .contact-page {
+    padding: 22px 18px;
+  }
+
+  .contact-frame {
+    padding: 24px 22px 28px;
+  }
+
+  .contact-intro {
+    margin-bottom: 26px;
+  }
+
+  .contact-form {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+  }
+
+  .contact-message-column {
+    padding: 0 0 20px;
+    border-right: 0;
+    border-bottom: 1px solid #c9cfda;
+  }
+
+  .contact-message-field textarea {
+    min-height: 280px;
+  }
+}
+
+@media (max-width: 560px) {
+  .contact-page {
+    padding: 12px;
+  }
+
+  .contact-frame {
+    padding: 18px 12px;
+    border-radius: 6px;
+  }
+
+  .contact-intro {
+    margin-bottom: 18px;
+  }
+
+  .contact-intro h1 {
+    font-size: 1.5rem;
+  }
+
+  .contact-postcard {
+    padding: 60px 14px 16px;
+  }
+
+  .contact-postcard-title {
+    top: 22px;
+    left: 14px;
+    font-size: 13px;
+  }
+
+  .contact-postmark {
+    top: 9px;
+    right: 9px;
+    width: 40px;
+    height: 48px;
+    font-size: 12px;
+  }
+
+  .contact-form {
+    gap: 18px;
+  }
+
+  .contact-topics {
+    gap: 6px;
+  }
+
+  .contact-topics button {
+    min-height: 34px;
+    padding: 6px 9px;
+  }
+
+  .contact-message-field textarea {
+    min-height: 220px;
+    background-size: 100% 32px;
+    line-height: 32px;
+  }
+
+  .contact-shop-info {
+    margin-bottom: 16px;
+  }
+
+  .contact-submit-row {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .contact-submit {
+    width: 100%;
+  }
+}
+
