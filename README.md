@@ -82,11 +82,6 @@ public/
 - **Page:** `src/pages/main-menu/AboutPage.tsx`
 - Hiện là trang nội dung cơ bản.
 
-### Tin tức — `/news`
-
-- **Page:** `src/pages/main-menu/NewsPage.tsx`
-- Hiện là trang nội dung cơ bản.
-
 ### Phản hồi — `/feedback`
 
 - **Page:** `src/pages/main-menu/FeedbackPage.tsx`

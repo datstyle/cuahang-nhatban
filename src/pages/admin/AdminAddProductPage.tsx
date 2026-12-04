@@ -2,6 +2,7 @@ import { isAxiosError } from "axios";
 import { useEffect, useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
+import ProductVideo from "../../components/ProductVideo";
 import { categoryService } from "../../services/categoryService";
 import { ProductService } from "../../services/productService";
 import { translateText } from "../../services/translationService";
@@ -452,7 +453,7 @@ export default function AdminAddProductPage() {
                 type="text"
                 value={video}
                 onChange={(event) => setVideo(event.target.value)}
-                placeholder="https://.../video.mp4"
+                placeholder="Link YouTube hoặc URL video .mp4"
               />
             </label>
             )}
@@ -568,10 +569,8 @@ export default function AdminAddProductPage() {
           )}
 
           {PRODUCT_VIDEO_ENABLED && video.trim() && (
-            <video
+            <ProductVideo
               className="admin-add-preview-video"
-              controls
-              preload="metadata"
               src={video.trim()}
             />
           )}

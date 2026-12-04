@@ -1,0 +1,217 @@
+.home-hero {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 14px 14px 8px;
+  font-size: 0.95rem;
+}
+
+.home-hero-grid {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr) 260px;
+  gap: 10px;
+  align-items: stretch;
+}
+
+/* Khung danh mục */
+.category-panel,
+.banner-card {
+  background: #fff;
+  border: 1px solid #eee;
+  border-radius: 8px;
+}
+
+.category-panel {
+  padding: 10px 8px;
+}
+
+.category-panel-title {
+  margin: 0 8px 6px;
+  font-size: 1.45rem;
+  line-height: 1.2;
+  font-weight: 700;
+}
+
+.category-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.category-list li {
+  min-width: 0;
+}
+
+.category-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: #222;
+  font-size: 0.95rem;
+  text-align: left;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.category-item i {
+  flex-shrink: 0;
+  font-size: 1.1rem;
+}
+
+.category-item span {
+  min-width: 0;
+  flex: 1;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+}
+
+.category-item:hover {
+  background: #f5f5f5;
+  color: #dc3545;
+}
+
+.category-item.active {
+  background: #fdecee;
+  color: #dc3545;
+  font-weight: 600;
+}
+
+/* Banner 2x2 */
+.home-banners {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 10px;
+}
+
+.banner-card {
+  padding: 8px;
+}
+
+.banner-card-title {
+  margin: 0 0 6px;
+  overflow: hidden;
+  font-size: 1.15rem;
+  line-height: 1.25;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.banner-card-slots {
+  display: block;
+}
+
+.banner-slot {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #e5e5e5;
+}
+
+.banner-slot-empty {
+  display: grid;
+  place-items: center;
+  color: #aaa;
+  font-size: 1.5rem;
+}
+
+.banner-slot-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+.banner-slot-image.active {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .banner-slot-image {
+    transition: none;
+  }
+}
+
+/* Video */
+.home-video {
+  position: relative;
+  min-height: 240px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #e5e5e5;
+  user-select: none;
+}
+
+.home-video video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.home-video-empty {
+  display: grid;
+  place-items: center;
+  color: #aaa;
+  font-size: 2.5rem;
+}
+
+@media (max-width: 1199px) {
+  .home-hero-grid {
+    grid-template-columns: 220px minmax(0, 1fr);
+  }
+
+  .home-video {
+    grid-column: 1 / -1;
+    min-height: 0;
+    height: 200px;
+  }
+}
+
+
+@media (max-width: 767px) {
+  .home-hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .category-list {
+    display: flex;
+    gap: 6px;
+    padding-bottom: 4px;
+    overflow-x: auto;
+  }
+
+  .category-item {
+    width: auto;
+    border: 1px solid #ddd;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .category-item span {
+    white-space: nowrap;
+  }
+
+  .home-banners {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .home-video {
+    height: auto;
+    aspect-ratio: 16 / 9;
+  }
+}

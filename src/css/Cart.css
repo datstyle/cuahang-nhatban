@@ -336,15 +336,21 @@
   cursor: not-allowed;
 }
 
-@media (max-width: 700px) {
+@media (max-width: 900px) {
   .cart-toolbar {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(220px, 1fr);
     gap: 12px;
     margin-bottom: 16px;
   }
 
   .cart-toolbar h1 {
     padding: 10px 14px;
+  }
+}
+
+@media (max-width: 768px) {
+  .cart-toolbar {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .cart-voucher-row,
@@ -369,7 +375,9 @@
   }
 
   .cart-bottom-panel {
-    left: 80px;
+    right: 0;
+    bottom: 60px;
+    left: 0;
   }
 
   .cart-checkout-bar {
@@ -388,5 +396,204 @@
     flex: 1 0 100%;
     order: 2;
   }
+}
 
+@media (max-width: 560px) {
+  .cart-page {
+    padding: 12px 10px 280px;
+  }
+
+  .cart-toolbar {
+    gap: 10px;
+  }
+
+  .cart-toolbar h1 {
+    font-size: 1rem;
+  }
+
+  .cart-table-card {
+    padding: 6px;
+  }
+
+  .cart-table-scroll {
+    padding: 0;
+    overflow: visible;
+  }
+
+  .cart-table {
+    display: block;
+    min-width: 0;
+  }
+
+  .cart-table thead {
+    display: none;
+  }
+
+  .cart-table tbody {
+    display: grid;
+    gap: 10px;
+  }
+
+  .cart-table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "select action"
+      "product product"
+      "price quantity"
+      "total total"
+      "shop shop";
+    gap: 5px 12px;
+    padding: 12px;
+    border: 1px solid #e8e8e8;
+    border-radius: 5px;
+    background: #fff;
+  }
+
+  .cart-bottom-panel {
+    max-height: calc(100dvh - 72px);
+    overflow-y: auto;
+  }
+
+  .cart-table td {
+    width: auto;
+    min-width: 0;
+    padding: 3px 0;
+    border: 0;
+    font-size: 0.82rem;
+  }
+
+  .cart-table td:first-child {
+    grid-area: select;
+    padding: 2px 0;
+  }
+
+  .cart-table td:nth-child(2) {
+    grid-area: product;
+  }
+
+  .cart-table td:nth-child(3) {
+    display: flex;
+    grid-area: price;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .cart-table td:nth-child(3)::before {
+    color: #777;
+    content: "Đơn giá";
+  }
+
+  .cart-table td:nth-child(4) {
+    display: flex;
+    grid-area: quantity;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .cart-table td:nth-child(4)::before {
+    color: #777;
+    content: "Số lượng";
+  }
+
+  .cart-table td:nth-child(5) {
+    display: flex;
+    grid-area: total;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .cart-table td:nth-child(5)::before {
+    color: #777;
+    content: "Thành tiền";
+  }
+
+  .cart-table td:nth-child(6) {
+    grid-area: shop;
+    padding-top: 7px;
+    border-top: 1px solid #eee;
+  }
+
+  .cart-table td:nth-child(6)::before {
+    margin-right: 7px;
+    color: #777;
+    content: "Shop:";
+  }
+
+  .cart-table td:nth-child(7) {
+    grid-area: action;
+    justify-self: end;
+  }
+
+  .cart-product-cell {
+    min-width: 0;
+    align-items: flex-start;
+    padding: 6px 0;
+    font-size: 0.9rem;
+  }
+
+  .cart-product-cell > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .cart-product-cell img,
+  .cart-product-placeholder {
+    width: 56px;
+    height: 56px;
+    flex-basis: 56px;
+  }
+
+  .cart-empty {
+    display: grid;
+    min-height: 130px;
+    grid-column: 1 / -1;
+    place-items: center;
+    padding: 16px;
+  }
+
+  .cart-voucher-row {
+    min-height: 42px;
+    gap: 8px;
+    padding: 7px 10px;
+  }
+
+  .cart-voucher-title,
+  .cart-voucher-toggle {
+    font-size: 0.75rem;
+  }
+
+  .cart-voucher-toggle {
+    min-width: 0;
+    text-align: right;
+  }
+
+  .cart-voucher-form {
+    gap: 8px;
+    padding: 10px;
+    font-size: 0.75rem;
+  }
+
+  .cart-checkout-bar {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 7px 10px;
+    padding: 9px 10px;
+  }
+
+  .cart-checkout-total {
+    grid-column: 1 / -1;
+    justify-content: space-between;
+    margin-left: 0;
+    white-space: normal;
+  }
+
+  .cart-buy-button {
+    width: 100%;
+    min-width: 0;
+    grid-column: 1 / -1;
+  }
 }

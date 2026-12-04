@@ -640,3 +640,25 @@
     transition: none;
   }
 }
+
+.settings-nav a:hover {
+  background: #f7f7f7;
+  color: var(--settings-text);
+}
+
+.settings-primary:hover {
+  border-color: var(--settings-accent-hover);
+  background: var(--settings-accent-hover);
+}
+
+.settings-secondary:hover {
+  background: #f5f5f5;
+}
+
+.settings-item-actions button:hover {
+  text-decoration: underline;
+}
+
+.settings-delete-account button:not(:disabled):hover {
+  background: #fff5f5;
+}
