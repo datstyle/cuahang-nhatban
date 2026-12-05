@@ -3,6 +3,7 @@ interface TopBarButtonProps {
   label: string;
   className?: string;
   onClick?: () => void;
+  badge?: number;
 }
 
 export default function TopBarButton({
@@ -10,6 +11,7 @@ export default function TopBarButton({
   label,
   className = "",
   onClick,
+  badge = 0,
 }: TopBarButtonProps) {
   return (
     <button
@@ -21,6 +23,7 @@ export default function TopBarButton({
     >
       <i className={`bi ${icon}`}></i>
       <span>{label}</span>
+      {badge > 0 && <span className="top-item-badge" aria-label={`${badge}`}>{badge > 99 ? "99+" : badge}</span>}
     </button>
   );
 }

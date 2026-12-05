@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Category } from "../../types";
+import type { Lang } from "../../types";
 import useAuth from "../../types/useAuth";
 import useClickOutside from "../menu/useClickOutside";
 import TopBarButton from "../menu/TopBarButton";
 import type { Conversation } from "../../types/chats";
+import useLanguage from "../../hooks/useLanguage";
+import { getCategoryName } from "../../utils/localize";
 import ChatList from "./ChatList";
 import ChatWindow from "./ChatWindow";
 
@@ -11,8 +14,9 @@ interface ChatMenuProps {
   categories: Category[];
 }
 
-function getShopName(category: Category): string {
-  return `${category.name} Shop`;
+function getShopName(category: Category, language: Lang, suffix: string): string {
+  const name = getCategoryName(category, language);
+  return language === "ja" ? `${name}${suffix}` : `${name} ${suffix}`;
 }
 
 function getStorageKey(email: string): string {
@@ -21,6 +25,7 @@ function getStorageKey(email: string): string {
 
 export default function ChatMenu({ categories }: ChatMenuProps) {
   const { user } = useAuth();
+  const { language, t } = useLanguage();
   const storageKey = getStorageKey(user?.email?.trim().toLowerCase() ?? "");
   const [isOpen, setIsOpen] = useState(false);
   const [conversations, setConversations] = useState<Conversation[]>([]);
@@ -52,10 +57,10 @@ export default function ChatMenu({ categories }: ChatMenuProps) {
       );
 
       return saved
-        ? { ...saved, name: getShopName(category) }
+        ? { ...saved, name: getShopName(category, language, t("chat.shopSuffix")) }
         : {
             id: category.id,
-            name: getShopName(category),
+            name: getShopName(category, language, t("chat.shopSuffix")),
             date: "",
             unread: 0,
             messages: [],
@@ -69,7 +74,7 @@ export default function ChatMenu({ categories }: ChatMenuProps) {
         : nextConversations[0]?.id ?? null,
     );
     setLoadedKey(storageKey);
-  }, [categories, storageKey]);
+  }, [categories, language, storageKey, t]);
 
   useEffect(() => {
     if (loadedKey !== storageKey) return;
@@ -140,18 +145,18 @@ export default function ChatMenu({ categories }: ChatMenuProps) {
     <div className="chat-menu-wrap" ref={wrapperRef}>
       <TopBarButton
         icon="bi-send"
-        label="Trò chuyện"
+        label={t("chat.label")}
         className={isOpen ? "active" : ""}
         onClick={() => setIsOpen((open) => !open)}
       />
 
       {isOpen && (
-        <section className="chat-popup" role="dialog" aria-label="Trò chuyện">
+        <section className="chat-popup" role="dialog" aria-label={t("chat.title")}>
           <div className="chat-head">
             <h5>
-              Chat {totalUnread > 0 && <small>({totalUnread})</small>}
+              {t("chat.title")} {totalUnread > 0 && <small>({totalUnread})</small>}
             </h5>
-            <button type="button" title="Đóng" aria-label="Đóng trò chuyện" onClick={closeMenu}>
+            <button type="button" title={t("chat.close")} aria-label={t("chat.close")} onClick={closeMenu}>
               <i className="bi bi-x-lg" />
             </button>
           </div>
@@ -172,7 +177,7 @@ export default function ChatMenu({ categories }: ChatMenuProps) {
             ) : (
               <div className="chat-window chat-unavailable">
                 <i className="bi bi-chat-dots" aria-hidden="true" />
-                <span>Chưa có cửa hàng để trò chuyện.</span>
+                <span>{t("chat.noShops")}</span>
               </div>
             )}
           </div>

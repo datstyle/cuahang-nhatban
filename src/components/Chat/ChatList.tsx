@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { Conversation } from "../../types/chats";
+import useLanguage from "../../hooks/useLanguage";
 
 interface ChatListProps {
   conversations: Conversation[];
@@ -12,13 +13,14 @@ export default function ChatList({
   activeId,
   onSelect,
 }: ChatListProps) {
+  const { language, t } = useLanguage();
   const [keyword, setKeyword] = useState("");
   const [filter, setFilter] = useState<"all" | "unread">("all");
-  const normalizedKeyword = keyword.trim().toLocaleLowerCase("vi");
+  const normalizedKeyword = keyword.trim().toLocaleLowerCase(language);
 
   const filteredConversations = conversations.filter((conversation) => {
     const matchesName = conversation.name
-      .toLocaleLowerCase("vi")
+      .toLocaleLowerCase(language)
       .includes(normalizedKeyword);
     const matchesFilter = filter === "all" || conversation.unread > 0;
     return matchesName && matchesFilter;
@@ -31,8 +33,8 @@ export default function ChatList({
           <i className="bi bi-search" aria-hidden="true" />
           <input
             type="search"
-            aria-label="Tìm theo tên shop"
-            placeholder="Tìm theo tên shop"
+            aria-label={t("chat.searchShops")}
+            placeholder={t("chat.searchShops")}
             value={keyword}
             onChange={(event) => setKeyword(event.target.value)}
           />
@@ -40,12 +42,12 @@ export default function ChatList({
 
         <select
           className="chat-filter"
-          aria-label="Lọc cuộc trò chuyện"
+          aria-label={t("chat.filterLabel")}
           value={filter}
           onChange={(event) => setFilter(event.target.value as "all" | "unread")}
         >
-          <option value="all">Tất cả</option>
-          <option value="unread">Chưa đọc</option>
+          <option value="all">{t("chat.all")}</option>
+          <option value="unread">{t("chat.unread")}</option>
         </select>
       </div>
 
@@ -65,7 +67,7 @@ export default function ChatList({
               onClick={() => onSelect(conversation.id)}
             >
               <span className="chat-avatar" aria-hidden="true">
-                {conversation.name.trim().charAt(0).toLocaleUpperCase("vi") || "店"}
+                {conversation.name.trim().charAt(0).toLocaleUpperCase(language) || "店"}
               </span>
               <span className="chat-conv-info">
                 <span className="chat-conv-top">
@@ -74,7 +76,7 @@ export default function ChatList({
                 </span>
                 <span className="chat-conv-bottom">
                   <span className="chat-conv-last">
-                    {lastMessage?.text ?? "Bắt đầu trò chuyện với shop"}
+                    {lastMessage?.text ?? t("chat.start")}
                   </span>
                   {conversation.unread > 0 && (
                     <span className="chat-badge">{conversation.unread}</span>
@@ -88,8 +90,8 @@ export default function ChatList({
         {filteredConversations.length === 0 && (
           <p className="chat-none">
             {conversations.length === 0
-              ? "Chưa có shop để trò chuyện."
-              : "Không tìm thấy cuộc trò chuyện."}
+              ? t("chat.noShops")
+              : t("chat.noResults")}
           </p>
         )}
       </div>

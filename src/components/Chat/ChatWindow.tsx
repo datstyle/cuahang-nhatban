@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import type { Conversation } from "../../types/chats";
+import useLanguage from "../../hooks/useLanguage";
 
 interface ChatWindowProps {
   conversation: Conversation;
@@ -8,6 +9,7 @@ interface ChatWindowProps {
 }
 
 export default function ChatWindow({ conversation, onSend }: ChatWindowProps) {
+  const { t } = useLanguage();
   const [draft, setDraft] = useState("");
   const messagesRef = useRef<HTMLDivElement>(null);
 
@@ -26,7 +28,7 @@ export default function ChatWindow({ conversation, onSend }: ChatWindowProps) {
   };
 
   return (
-    <section className="chat-window" aria-label={`Trò chuyện với ${conversation.name}`}>
+    <section className="chat-window" aria-label={t("chat.withShop", { shop: conversation.name })}>
       <div className="chat-window-head">
         <span className="chat-window-title">{conversation.name}</span>
       </div>
@@ -35,8 +37,7 @@ export default function ChatWindow({ conversation, onSend }: ChatWindowProps) {
         <div className="chat-notice">
           <i className="bi bi-exclamation-circle-fill" aria-hidden="true" />
           <p>
-            <strong>Lưu ý:</strong> Không chia sẻ mật khẩu, mã xác minh hoặc thanh toán
-            bên ngoài ứng dụng. Hãy trao đổi trực tiếp tại đây để bảo vệ giao dịch.
+            <strong>{t("chat.safetyTitle")}</strong> {t("chat.safetyNotice")}
           </p>
         </div>
 
@@ -46,7 +47,7 @@ export default function ChatWindow({ conversation, onSend }: ChatWindowProps) {
               {conversation.name.trim().charAt(0).toLocaleUpperCase("vi") || "店"}
             </span>
             <strong>{conversation.name}</strong>
-            <span>Gửi tin nhắn để bắt đầu trò chuyện với shop.</span>
+            <span>{t("chat.startMessage")}</span>
           </div>
         ) : (
           conversation.messages.map((message) => (
@@ -63,8 +64,8 @@ export default function ChatWindow({ conversation, onSend }: ChatWindowProps) {
 
       <form className="chat-composer" onSubmit={handleSubmit}>
         <textarea
-          aria-label="Nội dung tin nhắn"
-          placeholder="Nhập nội dung tin nhắn"
+          aria-label={t("chat.messageContent")}
+          placeholder={t("chat.messagePlaceholder")}
           value={draft}
           rows={2}
           onChange={(event) => setDraft(event.target.value)}
@@ -76,14 +77,14 @@ export default function ChatWindow({ conversation, onSend }: ChatWindowProps) {
           }}
         />
         <div className="chat-composer-tools">
-          <div className="chat-tool-group" aria-label="Công cụ tin nhắn">
-            <button type="button" title="Biểu tượng cảm xúc" aria-label="Biểu tượng cảm xúc">
+          <div className="chat-tool-group" aria-label={t("chat.tools")}>
+            <button type="button" title={t("chat.emoji")} aria-label={t("chat.emoji")}>
               <i className="bi bi-emoji-smile" />
             </button>
-            <button type="button" title="Gửi hình ảnh" aria-label="Gửi hình ảnh">
+            <button type="button" title={t("chat.sendImage")} aria-label={t("chat.sendImage")}>
               <i className="bi bi-image" />
             </button>
-            <button type="button" title="Đơn hàng" aria-label="Đơn hàng">
+            <button type="button" title={t("chat.orders")} aria-label={t("chat.orders")}>
               <i className="bi bi-receipt" />
             </button>
           </div>
@@ -91,8 +92,8 @@ export default function ChatWindow({ conversation, onSend }: ChatWindowProps) {
             type="submit"
             className="chat-send"
             disabled={!draft.trim()}
-            title="Gửi tin nhắn"
-            aria-label="Gửi tin nhắn"
+            title={t("chat.sendMessage")}
+            aria-label={t("chat.sendMessage")}
             data-sound-hover="true"
             data-sound-click="true"
           >

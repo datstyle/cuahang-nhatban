@@ -1,3 +1,5 @@
+import { notificationService } from "./notificationService";
+
 export type OrderStatus = "pending" | "processing" | "shipping" | "completed" | "cancelled";
 export type OrderPaymentStatus = "paid" | "unpaid";
 
@@ -69,21 +71,28 @@ export const orderService = {
     if (!saveOrders([createdOrder, ...loadOrders()])) {
       throw new Error("Không thể lưu đơn hàng trên thiết bị này.");
     }
+    notificationService.addOrderPlaced(createdOrder.userEmail, createdOrder.id);
     return createdOrder;
   },
 
   cancel: (orderId: string, reason: string): ShopOrder[] => {
-    const updatedOrders = loadOrders().map((order) =>
+    const currentOrders = loadOrders();
+    const previousOrder = currentOrders.find((order) => order.id === orderId);
+    const updatedOrders = currentOrders.map((order) =>
       order.id === orderId
         ? { ...order, status: "cancelled" as const, cancellationReason: reason }
         : order,
     );
-    saveOrders(updatedOrders);
+    if (saveOrders(updatedOrders) && previousOrder?.status !== "cancelled" && previousOrder) {
+      notificationService.addOrderStatusChanged(previousOrder.userEmail, orderId, "cancelled");
+    }
     return updatedOrders;
   },
 
   updateStatus: (orderId: string, status: OrderStatus): ShopOrder[] => {
-    const updatedOrders = loadOrders().map((order) => {
+    const currentOrders = loadOrders();
+    const previousOrder = currentOrders.find((order) => order.id === orderId);
+    const updatedOrders = currentOrders.map((order) => {
       if (order.id !== orderId) return order;
       if (status === "cancelled") return { ...order, status };
 
@@ -91,7 +100,9 @@ export const orderService = {
       delete updatedOrder.cancellationReason;
       return updatedOrder;
     });
-    saveOrders(updatedOrders);
+    if (saveOrders(updatedOrders) && previousOrder && previousOrder.status !== status) {
+      notificationService.addOrderStatusChanged(previousOrder.userEmail, orderId, status);
+    }
     return updatedOrders;
   },
 };

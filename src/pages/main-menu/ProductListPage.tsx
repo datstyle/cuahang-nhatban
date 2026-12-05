@@ -148,9 +148,25 @@ export default function ProductListPage() {
                       {getCategoryLabel(product.category, categories, language)}
                     </span>
                     <h2 className="h6 mt-2 product-card-title">{display.name}</h2>
-                    <p className="fw-bold text-danger product-card-price">
-                      {display.price}
-                    </p>
+                    
+                    <div className="product-card-price">
+                      <span className="product-current-price">
+                        {display.price}
+                      </span>
+
+                      {display.isDiscounted && (
+                        <>
+                          <span className="product-original-price">
+                            {display.originalPrice}
+                          </span>
+
+                          <span className="product-discount-percent">
+                            -{display.discountPercent}%
+                          </span>
+                        </>
+                      )}
+                    </div>
+
                     <Link
                       className="btn btn-outline-danger mt-auto product-card-link"
                       to={`/products/${product.id}`}

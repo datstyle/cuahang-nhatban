@@ -50,6 +50,19 @@ export function formatPriceByLanguage(amountVnd: number, lang: Lang): string {
   return priceFormatters[lang].format(amount);
 }
 
+export function getProductPrice(product: Product): number {
+  const discountedPrice = product.discountedPrice;
+  if (
+    typeof discountedPrice == "number" && Number.isFinite(discountedPrice) &&
+    discountedPrice > 0 &&
+    discountedPrice < product.price 
+  ) {
+    return discountedPrice;
+  }
+  
+  return product.price;
+}
+
 export function getProductDisplay(product: Product, lang: Lang) {
   const translations = {
     vi: { name: product.name, description: product.description },
@@ -57,17 +70,15 @@ export function getProductDisplay(product: Product, lang: Lang) {
     ja: { name: product.nameJa, description: product.descriptionJa },
   };
   const { name, description } = translations[lang];
-  const converted = convertVndPrice(product.price);
-  const price = lang === "vi"
-    ? product.price
-    : lang === "en"
-      ? product.priceUsd ?? converted.usd
-      : product.priceJpy ?? converted.jpy;
-  const formattedPrice = priceFormatters[lang].format(price);
+  const price = getProductPrice(product);
 
   return {
     name: name || product.name,
     description: description || product.description,
-    price: formattedPrice,
+    price: formatPriceByLanguage(price, lang),
+    originalPrice: formatPriceByLanguage(product.price, lang),
+    isDiscounted: price < product.price,
+    discountPercent: product.price > 0
+      ? Math.round((1 - price / product.price) * 100) : 0,
   };
 }
