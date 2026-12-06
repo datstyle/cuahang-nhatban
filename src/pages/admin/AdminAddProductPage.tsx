@@ -442,9 +442,7 @@ export default function AdminAddProductPage() {
                 </label>
               )}
             </div>
-            <p className="admin-add-product-hint">
-              Ảnh sẽ được tự thu nhỏ trước khi tải lên. Mỗi ảnh tối đa 15 MB.
-            </p>
+            <p className="admin-add-product-hint">Ảnh sẽ được tự thu nhỏ trước khi tải lên. Mỗi ảnh tối đa 15 MB.</p>
             {PRODUCT_VIDEO_ENABLED && (
             <label className="admin-add-product-field admin-add-product-video-field">
               <span>Video sản phẩm (không bắt buộc)</span>

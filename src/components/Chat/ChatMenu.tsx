@@ -3,6 +3,7 @@ import type { Category } from "../../types";
 import useAuth from "../../types/useAuth";
 import useClickOutside from "../menu/useClickOutside";
 import TopBarButton from "../menu/TopBarButton";
+import useLanguage from "../../hooks/useLanguage";
 import type { Conversation } from "../../types/chats";
 import ChatList from "./ChatList";
 import ChatWindow from "./ChatWindow";
@@ -20,6 +21,7 @@ function getStorageKey(email: string): string {
 }
 
 export default function ChatMenu({ categories }: ChatMenuProps) {
+  const { t } = useLanguage();
   const { user } = useAuth();
   const storageKey = getStorageKey(user?.email?.trim().toLowerCase() ?? "");
   const [isOpen, setIsOpen] = useState(false);
@@ -140,7 +142,7 @@ export default function ChatMenu({ categories }: ChatMenuProps) {
     <div className="chat-menu-wrap" ref={wrapperRef}>
       <TopBarButton
         icon="bi-send"
-        label="Trò chuyện"
+        label={t("topbar.chat")}
         className={isOpen ? "active" : ""}
         onClick={() => setIsOpen((open) => !open)}
       />

@@ -597,11 +597,32 @@
   border: 1px solid #eee;
   background: #fafafa;
   object-fit: contain;
+  grid-column: 1;
+  grid-row: 1 / span 2;
 }
 
 .buy-dialog-product strong {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  align-self: center;
   color: #333;
   white-space: nowrap;
+}
+
+.buy-dialog-product > span:not(.buy-dialog-seller) {
+  grid-column: 2;
+  grid-row: 1;
+  overflow-wrap: anywhere;
+}
+
+.buy-dialog-seller {
+  display: inline-flex;
+  grid-column: 2;
+  grid-row: 2;
+  align-items: center;
+  gap: 7px;
+  color: #777;
+  font-size: 0.78rem;
 }
 
 @media (max-width: 1100px) {
@@ -649,7 +670,13 @@
     grid-template-columns: 42px minmax(0, 1fr);
   }
 
+  .buy-dialog-product img,
+  .buy-dialog-product > i {
+    grid-row: 1 / span 3;
+  }
+
   .buy-dialog-product strong {
     grid-column: 2;
+    grid-row: 3;
   }
 }

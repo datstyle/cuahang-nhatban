@@ -2,13 +2,14 @@ import { useEffect, useState } from "react";
 import { isAxiosError } from "axios";
 import { Link, useLocation, useNavigate, useOutletContext, useParams } from "react-router-dom";
 import CheckoutModal from "../../components/CheckoutModal";
+import ShopAvatar from "../../components/Chat/ShopAvatar";
 import type { StorefrontContext } from "../../layouts/MainLayouts";
 import type { Lang, Product } from "../../types";
 import useAuth from "../../types/useAuth";
 import { ProductService } from "../../services/productService";
 import { cartService } from "../../services/cartService";
 import { getCategoryLabel, getProductDisplay } from "../../utils/localize";
-import {reviewService, REVIEW_UPDATED_EVENT} from "../../services/reviewService";
+import { reviewService, REVIEW_UPDATED_EVENT } from "../../services/reviewService";
 import type { ProductReview } from "../../services/reviewService";
 import "../../css/ProductDetail.css";
 
@@ -265,14 +266,14 @@ export default function ProductDetailPage() {
     };
   }, [product]);
 
-    useEffect(() => {
-    const loadReviews= () => {
-      setReviews(id ? reviewService.getByProductId(id): []);
+
+  useEffect(() => {
+    const loadReviews = () => {
+      setReviews(id ? reviewService.getByProductId(id) : []);
     };
     loadReviews();
     window.addEventListener(REVIEW_UPDATED_EVENT, loadReviews);
     window.addEventListener("storage", loadReviews);
-
     return () => {
       window.removeEventListener(REVIEW_UPDATED_EVENT, loadReviews);
       window.removeEventListener("storage", loadReviews);
@@ -369,7 +370,10 @@ export default function ProductDetailPage() {
     setCheckoutOpen(true);
   };
 
-  const averageRating = reviews.length ? reviews.reduce((Sum, review) => Sum + review.rating, 0) / reviews.length: 0;
+  const averageRating = reviews.length
+    ? reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length
+    : 0;
+
 
 
   return (
@@ -378,13 +382,6 @@ export default function ProductDetailPage() {
         <i className="bi bi-arrow-left" aria-hidden="true" />
         Quay lại
       </Link>
-
-      {isLoading && (
-        <div className="product-detail-state" role="status">
-          <span className="spinner-border text-danger" aria-hidden="true" />
-          <span>Đang tải thông tin sản phẩm...</span>
-        </div>
-      )}
 
       {!isLoading && error && (
         <div className="alert alert-danger" role="alert">
@@ -454,26 +451,21 @@ export default function ProductDetailPage() {
             <div className="product-detail-info">
               <span className="product-detail-category">{categoryName}</span>
               <h1>{display.name}</h1>
-
               <div className="product-detail-rating-summary">
                 <span className="product-review-stars" aria-hidden="true">
                   {Array.from({ length: 5 }, (_, index) => (
                     <i
                       key={index}
-                      className={`bi ${
-                        index < Math.round(averageRating) ? "bi-star-fill" : "bi-star"
-                      }`}
+                      className={`bi ${index < Math.round(averageRating) ? "bi-star-fill" : "bi-star"}`}
                     />
                   ))}
                 </span>
-
                 <span>
                   {reviews.length
                     ? `${averageRating.toFixed(1)} · ${reviews.length} đánh giá`
                     : "Chưa có đánh giá"}
                 </span>
               </div>
-
               <div className="product-detail-price">{display.price}</div>
 
               <dl className="product-detail-status-list">
@@ -551,9 +543,7 @@ export default function ProductDetailPage() {
 
             <aside className="product-detail-side">
               <section className="product-shop-card">
-                <div className="product-shop-avatar" aria-hidden="true">
-                  {shopName.charAt(0).toLocaleUpperCase("vi")}
-                </div>
+                <ShopAvatar shopName={shopName} />
                 <div>
                   <h2>{shopName}</h2>
                   <p>Shop thuộc danh mục {categoryName || "sản phẩm Nhật Bản"}</p>
@@ -613,69 +603,19 @@ export default function ProductDetailPage() {
           </section>
 
           <section className="product-detail-section product-reviews">
-              <h2>Đánh giá sản phẩm</h2>
-
-              <div className="product-reviews-summary">
-                <strong>{reviews.length ? averageRating.toFixed(1) : "0.0"}</strong>
-                <span className="product-review-stars" aria-hidden="true">
-                  {Array.from({ length: 5 }, (_, index) => (
-                    <i
-                      key={index}
-                      className={`bi ${
-                        index < Math.round(averageRating) ? "bi-star-fill" : "bi-star"
-                      }`}
-                    />
-                  ))}
-                </span>
-                <span>{reviews.length} đánh giá</span>
-              </div>
-
-              {reviews.length === 0 ? (
-                <p className="product-reviews-empty">Sản phẩm chưa có nhận xét nào.</p>
-              ) : (
-                <div className="product-review-list">
-                  {reviews.map((review) => (
-                    <article className="product-review-item" key={review.id}>
-                      <header>
-                        <strong>{review.userEmail.split("@")[0] || "Khách hàng"}</strong>
-                        <time>
-                          {new Date(review.createdAt).toLocaleDateString("vi-VN")}
-                        </time>
-                      </header>
-
-                      <div className="product-review-item-stars" aria-label={`${review.rating} sao`}>
-                        {Array.from({ length: 5 }, (_, index) => (
-                          <i
-                            key={index}
-                            className={`bi ${
-                              index < review.rating ? "bi-star-fill" : "bi-star"
-                            }`}
-                          />
-                        ))}
-                      </div>
-
-                      {review.comment && <p>{review.comment}</p>}
-
-                      {review.media.some((media) => media.type === "image") && (
-                        <div className="product-review-media">
-                          {review.media
-                            .filter((media) => media.type === "image")
-                            .map((media) => (
-                              <a
-                                href={media.url}
-                                target="_blank"
-                                rel="noreferrer"
-                                key={media.url}
-                              >
-                                <img src={media.url} alt={media.name} />
-                              </a>
-                            ))}
-                        </div>
-                      )}
-                    </article>
-                  ))}
-                </div>
-              )}
+            <h2>Đánh giá sản phẩm</h2>
+            <div className="product-reviews-summary">
+              <strong>{reviews.length ? averageRating.toFixed(1) : "0.0"}</strong>
+              <span className="product-review-stars" aria-hidden="true">
+                {Array.from({ length: 5 }, (_, index) => (
+                  <i
+                    key={index}
+                    className={`bi ${index < Math.round(averageRating) ? "bi-star-fill" : "bi-star"}`}
+                  />
+                ))}
+              </span>
+              <span>{reviews.length} đánh giá</span>
+            </div>
           </section>
 
           {relatedProducts.length > 0 && (

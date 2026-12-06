@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { Conversation } from "../../types/chats";
+import ShopAvatar from "./ShopAvatar";
 
 interface ChatListProps {
   conversations: Conversation[];
@@ -64,9 +65,7 @@ export default function ChatList({
               aria-current={conversation.id === activeId ? "true" : undefined}
               onClick={() => onSelect(conversation.id)}
             >
-              <span className="chat-avatar" aria-hidden="true">
-                {conversation.name.trim().charAt(0).toLocaleUpperCase("vi") || "店"}
-              </span>
+              <ShopAvatar shopName={conversation.name} />
               <span className="chat-conv-info">
                 <span className="chat-conv-top">
                   <span className="chat-conv-name">{conversation.name}</span>

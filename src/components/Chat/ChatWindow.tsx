@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import type { Conversation } from "../../types/chats";
+import ShopAvatar from "./ShopAvatar";
 
 interface ChatWindowProps {
   conversation: Conversation;
@@ -28,6 +29,7 @@ export default function ChatWindow({ conversation, onSend }: ChatWindowProps) {
   return (
     <section className="chat-window" aria-label={`Trò chuyện với ${conversation.name}`}>
       <div className="chat-window-head">
+        <ShopAvatar shopName={conversation.name} />
         <span className="chat-window-title">{conversation.name}</span>
       </div>
 
@@ -42,9 +44,7 @@ export default function ChatWindow({ conversation, onSend }: ChatWindowProps) {
 
         {conversation.messages.length === 0 ? (
           <div className="chat-empty-state">
-            <span className="chat-empty-avatar" aria-hidden="true">
-              {conversation.name.trim().charAt(0).toLocaleUpperCase("vi") || "店"}
-            </span>
+            <ShopAvatar shopName={conversation.name} size="large" />
             <strong>{conversation.name}</strong>
             <span>Gửi tin nhắn để bắt đầu trò chuyện với shop.</span>
           </div>

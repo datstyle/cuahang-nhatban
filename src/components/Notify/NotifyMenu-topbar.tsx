@@ -3,10 +3,12 @@ import useClickOutside from "../menu/useClickOutside";
 import TopBarButton from "../menu/TopBarButton";
 import { NOTIFY_TABS, notifications } from "../../types/notifications";
 import type { NotifyTab } from "../../types/notifications";
+import useLanguage from "../../hooks/useLanguage";
 
 const TOAST_DURATION = 2000;
 
 export default function NotifyMenu() {
+  const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<NotifyTab>("all");
   const [showRead, setShowRead] = useState(false);
@@ -30,7 +32,7 @@ export default function NotifyMenu() {
     <div className="notify-wrap" ref={wrapRef}>
       <TopBarButton
         icon="bi-bell"
-        label="Thông báo"
+        label={t("topbar.notifications")}
         className={open ? "active" : ""}
         onClick={() => setOpen((v) => !v)}
       />

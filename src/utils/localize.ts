@@ -24,9 +24,18 @@ export function getCategoryLabel(
 }
 
 const priceFormatters = {
-  vi: new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" }),
-  en: new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }),
-  ja: new Intl.NumberFormat("ja-JP", { style: "currency", currency: "JPY" }),
+  vi: new Intl.NumberFormat("vi-VN", {
+    style: "currency",
+    currency: "VND",
+  }),
+  en: new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+  }),
+  ja: new Intl.NumberFormat("ja-JP", {
+    style: "currency",
+    currency: "JPY",
+  }),
 };
 
 const VND_PER_USD = 27_000;
@@ -39,35 +48,94 @@ export function convertVndPrice(amount: number) {
   };
 }
 
-export function formatPriceByLanguage(amountVnd: number, lang: Lang): string {
+export function formatPriceByLanguage(
+  amountVnd: number,
+  lang: Lang,
+): string {
   const converted = convertVndPrice(amountVnd);
-  const amount = lang === "vi"
-    ? amountVnd
-    : lang === "en"
-      ? converted.usd
-      : converted.jpy;
+
+  const amount =
+    lang === "vi"
+      ? amountVnd
+      : lang === "en"
+        ? converted.usd
+        : converted.jpy;
 
   return priceFormatters[lang].format(amount);
 }
 
+// Lấy giá bán thực tế của sản phẩm
+export function getProductPrice(product: Product): number {
+  const discountedPrice = product.discountedPrice;
+
+  if (
+    typeof discountedPrice === "number" &&
+    Number.isFinite(discountedPrice) &&
+    discountedPrice > 0 &&
+    discountedPrice < product.price
+  ) {
+    return discountedPrice;
+  }
+
+  return product.price;
+}
+
+// Lấy phần trăm giảm giá
+export function getDiscountPercent(product: Product): number {
+  if (product.price <= 0) return 0;
+
+  const currentPrice = getProductPrice(product);
+
+  return Math.round(
+    ((product.price - currentPrice) / product.price) * 100,
+  );
+}
+
+// Lấy thông tin sản phẩm theo ngôn ngữ
 export function getProductDisplay(product: Product, lang: Lang) {
   const translations = {
-    vi: { name: product.name, description: product.description },
-    en: { name: product.nameEn, description: product.descriptionEn },
-    ja: { name: product.nameJa, description: product.descriptionJa },
+    vi: {
+      name: product.name,
+      description: product.description,
+    },
+    en: {
+      name: product.nameEn,
+      description: product.descriptionEn,
+    },
+    ja: {
+      name: product.nameJa,
+      description: product.descriptionJa,
+    },
   };
+
   const { name, description } = translations[lang];
+
+  const currentPrice = getProductPrice(product);
+  const isDiscounted = currentPrice < product.price;
   const converted = convertVndPrice(product.price);
-  const price = lang === "vi"
-    ? product.price
-    : lang === "en"
-      ? product.priceUsd ?? converted.usd
-      : product.priceJpy ?? converted.jpy;
-  const formattedPrice = priceFormatters[lang].format(price);
+
+  const originalPrice =
+    lang === "vi"
+      ? product.price
+      : lang === "en"
+        ? product.priceUsd ?? converted.usd
+        : product.priceJpy ?? converted.jpy;
+
+  const formattedOriginalPrice =
+    priceFormatters[lang].format(originalPrice);
 
   return {
     name: name || product.name,
     description: description || product.description,
-    price: formattedPrice,
+
+    price: isDiscounted
+      ? formatPriceByLanguage(currentPrice, lang)
+      : formattedOriginalPrice,
+
+    originalPrice: formattedOriginalPrice,
+
+    isDiscounted,
+
+    discountPercent: getDiscountPercent(product),
   };
 }

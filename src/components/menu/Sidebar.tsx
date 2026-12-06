@@ -1,4 +1,5 @@
 import { NavLink } from "react-router-dom";
+import useLanguage from "../../hooks/useLanguage";
 
 interface SidebarItem {
   label: string;
@@ -16,6 +17,16 @@ const menuItems: SidebarItem[] = [
 ];
 
 export default function Sidebar() {
+  const { t } = useLanguage();
+  const menuLabels: Record<string, Parameters<typeof t>[0]> = {
+    "/": "nav.home",
+    "/products": "nav.buy",
+    "/cart": "nav.cart",
+    "/about": "nav.about",
+    "/news": "nav.news",
+    "/contact": "nav.feedback",
+  };
+
   return (
     <aside className="sidebar">
       <div className="sidebar-logo">
@@ -24,9 +35,9 @@ export default function Sidebar() {
         Shop
       </div>
 
-      {menuItems.map(({ label, icon, to }) => (
+      {menuItems.map(({ icon, to }) => (
         <NavLink
-          key={label}
+          key={to}
           to={to}
           end={to === "/"}
           data-sound-hover="true"
@@ -34,7 +45,7 @@ export default function Sidebar() {
           className={({ isActive }) => `side-item${isActive ? " active" : ""}`}
         >
           <i className={`bi ${icon}`} aria-hidden="true" />
-          <span>{label}</span>
+          <span>{t(menuLabels[to])}</span>
         </NavLink>
       ))}
     </aside>

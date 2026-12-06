@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
-import { Outlet } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
 import Sidebar from "../components/menu/Sidebar";
 import TopBar from "../components/menu/Topbar";
+import Footer from "../components/Footer";
 import { categoryService } from "../services/categoryService";
 import type { Category, Lang } from "../types";
+import useLanguage from "../hooks/useLanguage";
 import "../css/MainLayout.css";
 
 export interface StorefrontContext {
@@ -13,7 +15,8 @@ export interface StorefrontContext {
 }
 
 export default function MainLayout() {
-  const [language, setLanguage] = useState<Lang>("vi");
+  const { pathname } = useLocation();
+  const { language, setLanguage } = useLanguage();
   const [categories, setCategories] = useState<Category[]>([]);
   const [categoryError, setCategoryError] = useState("");
 
@@ -47,6 +50,7 @@ export default function MainLayout() {
 
       <main className="main-content with-topbar">
         <Outlet context={storefront} />
+        {pathname !== "/cart" && <Footer />}
       </main>
     </>
   );

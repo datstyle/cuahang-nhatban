@@ -18,6 +18,7 @@ import AdminOrdersPage from "./pages/admin/AdminOrdersPage";
 import AdminProductsPage from "./pages/admin/AdminProductsPage";
 import AdminAddProductPage from "./pages/admin/AdminAddProductPage";
 import BuyPage from "./pages/main-menu/BuyPage";
+import ProductListPage from "./pages/main-menu/ProductListPage";
 import OrdersPage from "./pages/topbar/OrdersPage";
 import useAuth from "./types/useAuth";
 
@@ -47,6 +48,7 @@ function App() {
       <Route path="/" element={<MainLayout />}>
         <Route index element={<HomePage />} />
         <Route path="products" element={<BuyPage />} />
+        <Route path="product-list" element={<ProductListPage />} />
         <Route path="products/:id" element={<ProductDetailPage />} />
         <Route path="cart" element={<RequireAuth><CartPage /></RequireAuth>} />
         <Route path="orders" element={<OrdersPage />} />

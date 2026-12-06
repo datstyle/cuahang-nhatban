@@ -7,6 +7,7 @@ import type { OrderStatus, ShopOrder } from "../../services/orderService";
 import { reviewService, REVIEW_UPDATED_EVENT } from "../../services/reviewService";
 import type { ProductReview, ReviewMedia } from "../../services/reviewService";
 import { uploadReviewMedia } from "../../services/imageHostingService";
+import ShopAvatar from "../../components/Chat/ShopAvatar";
 import "../../css/BuyPage.css";
 
 type OrderTab =
@@ -796,6 +797,10 @@ export default function BuyPage() {
                 <div className="buy-dialog-product" key={`${selectedOrder.id}-${item.productId}`}>
                   {item.image ? <img src={item.image} alt="" /> : <i className="bi bi-image" aria-hidden="true" />}
                   <span>{item.name} × {item.quantity}</span>
+                  <span className="buy-dialog-seller">
+                    <ShopAvatar shopName={item.shopName || "Japan Shop"} size="tiny" />
+                    {item.shopName || "Japan Shop"}
+                  </span>
                   <strong>{formatVnd(item.unitPrice * item.quantity + item.additionalServiceFee)}</strong>
                 </div>
               ))}

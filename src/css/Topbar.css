@@ -701,18 +701,6 @@
   font-size: 0.88rem;
 }
 
-.chat-empty-avatar {
-  display: grid;
-  width: 48px;
-  height: 48px;
-  margin-bottom: 2px;
-  place-items: center;
-  border-radius: 50%;
-  background: #e8e8e8;
-  color: #666;
-  font-size: 1.2rem;
-}
-
 .chat-msg {
   max-width: 82%;
   padding: 9px 12px 6px;
@@ -975,4 +963,87 @@
   height: 1px;
   background: #e5e5e5;
   margin: 6px 0;
+}
+.shop-avatar {
+  display: inline-grid;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid rgb(0 0 0 / 6%);
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.shop-avatar-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.shop-avatar-tiny {
+  width: 26px;
+  height: 26px;
+  font-size: 13px;
+}
+
+.shop-avatar-small {
+  width: 40px;
+  height: 40px;
+  font-size: 18px;
+}
+
+.shop-avatar-large {
+  width: 48px;
+  height: 48px;
+  margin-bottom: 2px;
+  font-size: 22px;
+}
+
+.shop-avatar-anime {
+  background: #fff0f4;
+  color: #d94f77;
+}
+
+.shop-avatar-home {
+  background: #eef7ef;
+  color: #56865e;
+}
+
+.shop-avatar-outdoor {
+  background: #eaf4ff;
+  color: #3475b9;
+}
+
+.shop-avatar-toys {
+  background: #fff5df;
+  color: #c18819;
+}
+
+.shop-avatar-fashion {
+  background: #f4efff;
+  color: #7651ad;
+}
+
+.shop-avatar-food {
+  background: #fff0e5;
+  color: #c76b30;
+}
+
+.shop-avatar-beauty {
+  background: #fff0fa;
+  color: #bd5797;
+}
+
+.shop-avatar-office {
+  background: #edf3ff;
+  color: #4d6fad;
+}
+
+.shop-avatar-electronics {
+  background: #e9f7f7;
+  color: #31827f;
+}
+
+.shop-avatar-default {
+  background: #f0f0f0;
+  color: #666;
 }
