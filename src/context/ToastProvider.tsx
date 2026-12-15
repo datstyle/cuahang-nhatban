@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { ToastContext } from "./toastContext";
 import "../css/Toast.css";
 
-const DURATION = 3000; // ms
+const TOAST_DURATION_MS = 3000;
 
 export default function ToastProvider({ children }: { children: ReactNode }) {
   const [message, setMessage] = useState("");
@@ -15,7 +15,7 @@ export default function ToastProvider({ children }: { children: ReactNode }) {
     (text: string) => {
       window.clearTimeout(timerRef.current);
       setMessage(text);
-      timerRef.current = window.setTimeout(hide, DURATION);
+      timerRef.current = window.setTimeout(hide, TOAST_DURATION_MS);
     },
     [hide]
   );

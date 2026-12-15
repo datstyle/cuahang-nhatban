@@ -1,3 +1,5 @@
+import { readStoredArray } from "../utils/storage";
+
 export type OrderStatus = "pending" | "processing" | "shipping" | "completed" | "cancelled";
 export type OrderPaymentStatus = "paid" | "unpaid";
 
@@ -33,15 +35,7 @@ export interface ShopOrder {
 const STORAGE_KEY = "japan-shop-orders";
 export const ORDER_UPDATED_EVENT = "japan-shop-orders-updated";
 
-const loadOrders = (): ShopOrder[] => {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    const orders: unknown = raw ? JSON.parse(raw) : [];
-    return Array.isArray(orders) ? (orders as ShopOrder[]) : [];
-  } catch {
-    return [];
-  }
-};
+const loadOrders = () => readStoredArray<ShopOrder>(STORAGE_KEY);
 
 const saveOrders = (orders: ShopOrder[]): boolean => {
   try {

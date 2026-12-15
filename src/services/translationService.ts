@@ -82,7 +82,10 @@ export const translateText = async (
       response = await fetch(url, { signal });
     } catch (error) {
       if (signal?.aborted) throw error;
-      throw new Error("Không kết nối được dịch vụ dịch MyMemory. Hãy kiểm tra mạng rồi thử lại.");
+      throw new Error(
+        "Không kết nối được dịch vụ dịch MyMemory. Hãy kiểm tra mạng rồi thử lại.",
+        { cause: error },
+      );
     }
 
     if (!response.ok) {

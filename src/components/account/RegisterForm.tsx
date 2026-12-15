@@ -45,7 +45,6 @@ export default function RegisterForm() {
       return;
     }
 
-    // Đăng ký xong tự đăng nhập luôn
     const account = authService.login(email.trim(), password);
     if (account) {
       login(account, true);

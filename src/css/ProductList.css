@@ -1,32 +1,31 @@
-/* =========================
-   THẺ SẢN PHẨM
-========================= */
 
 .product-card {
   overflow: hidden;
   border-radius: 0.5rem;
 }
 
-/* Hình ảnh sản phẩm */
 
-.product-card-image,
 .product-card-image-placeholder {
   width: 100%;
   aspect-ratio: 1 / 1;
 }
 
 .product-card-image {
-  object-fit: cover;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  background: #fff;
+  object-fit: contain;
 }
 
-/* Nội dung sản phẩm */
 
 .product-card .card-body {
   padding: 0.7rem;
   min-width: 0;
 }
 
-/* Danh mục */
 
 .product-card-category {
   overflow: hidden;
@@ -35,7 +34,6 @@
   white-space: nowrap;
 }
 
-/* Tên sản phẩm */
 
 .product-card-title {
   display: -webkit-box;
@@ -47,9 +45,6 @@
   -webkit-line-clamp: 2;
 }
 
-/* =========================
-   GIÁ SẢN PHẨM
-========================= */
 
 .product-card-price {
   display: flex;
@@ -61,7 +56,6 @@
   line-height: 1.4;
 }
 
-/* Giá bán hiện tại */
 
 .product-current-price {
   color: #ee4d2d;
@@ -70,7 +64,6 @@
   white-space: nowrap;
 }
 
-/* Giá ban đầu */
 
 .product-original-price {
   min-width: 0;
@@ -97,36 +90,9 @@
   white-space: nowrap;
 }
 
-/* =========================
-   NÚT XEM CHI TIẾT
-========================= */
 
 .product-card-link {
   padding: 0.35rem 0.5rem;
   font-size: 0.8rem;
   white-space: nowrap;
-}
-
-
-@media (max-width: 575.98px) {
-  .product-card .card-body {
-    padding: 0.6rem;
-  }
-
-  .product-card-price {
-    gap: 3px;
-  }
-
-  .product-current-price {
-    font-size: 0.9rem;
-  }
-
-  .product-original-price {
-    font-size: 0.65rem;
-  }
-
-  .product-discount-percent {
-    font-size: 0.6rem;
-    padding: 2px 3px;
-  }
 }

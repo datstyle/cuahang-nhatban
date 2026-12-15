@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { useLocation, useNavigate, useOutletContext } from "react-router-dom";
 import type { StorefrontContext } from "../../layouts/MainLayouts";
 import { getCategoryName } from "../../utils/localize";
+import { getProductCategoryLocation } from "../../utils/productCatalog";
 import ProductListPage from "./ProductListPage";
 
 export default function HomePage() {
@@ -35,13 +36,7 @@ export default function HomePage() {
                 key={category.id}
                 type="button"
                 className="btn btn-outline-secondary"
-                onClick={() =>
-                  navigate({
-                    pathname: "/",
-                    search: `?category=${encodeURIComponent(category.id)}&categoryName=${encodeURIComponent(category.name)}`,
-                    hash: "#products",
-                  })
-                }
+                onClick={() => navigate(getProductCategoryLocation(category))}
               >
                 {getCategoryName(category, language)}
               </button>

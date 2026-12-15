@@ -7,7 +7,6 @@ const vi = {
   "nav.about": "Giới thiệu",
   "nav.feedback": "Phản hồi",
   "nav.settings": "Cài đặt",
-  "nav.news": "Tin tức",
   "topbar.notifications": "Thông báo",
   "topbar.chat": "Trò chuyện",
 
@@ -85,7 +84,6 @@ const en: Messages = {
   "nav.about": "About",
   "nav.feedback": "Feedback",
   "nav.settings": "Settings",
-  "nav.news": "News",
   "topbar.notifications": "Notifications",
   "topbar.chat": "Messages",
 
@@ -159,7 +157,6 @@ const ja: Messages = {
   "nav.about": "紹介",
   "nav.feedback": "ご意見",
   "nav.settings": "設定",
-  "nav.news": "ニュース",
   "topbar.notifications": "通知",
   "topbar.chat": "チャット",
 

@@ -1,16 +1,9 @@
 import type { CartItem, Product } from "../types";
+import { readStoredArray } from "../utils/storage";
 
 const STORAGE_KEY = "japan-shop-cart";
 
-const loadItems = (): CartItem[] => {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    const items: unknown = raw ? JSON.parse(raw) : [];
-    return Array.isArray(items) ? (items as CartItem[]) : [];
-  } catch {
-    return [];
-  }
-};
+const loadItems = () => readStoredArray<CartItem>(STORAGE_KEY);
 
 const saveItems = (items: CartItem[]) => {
   try {

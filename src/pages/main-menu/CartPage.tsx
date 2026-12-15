@@ -5,10 +5,8 @@ import type { CartItem } from "../../types";
 import type { StorefrontContext } from "../../layouts/MainLayouts";
 import CheckoutModal from "../../components/CheckoutModal";
 import { cartService } from "../../services/cartService";
-import { getCategoryLabel, getProductDisplay } from "../../utils/localize";
+import { formatVnd, getCategoryLabel, getProductDisplay } from "../../utils/localize";
 import "../../css/Cart.css";
-
-const formatVnd = (amount: number) => `${amount.toLocaleString("vi-VN")} ₫`;
 
 const shippingLabels = {
   standard: "Tiết kiệm",

@@ -8,7 +8,8 @@ import type { Lang, Product } from "../../types";
 import useAuth from "../../types/useAuth";
 import { ProductService } from "../../services/productService";
 import { cartService } from "../../services/cartService";
-import { getCategoryLabel, getProductDisplay } from "../../utils/localize";
+import { formatVnd, getCategoryLabel, getProductDisplay } from "../../utils/localize";
+import { isStorefrontProduct } from "../../utils/productCatalog";
 import { reviewService, REVIEW_UPDATED_EVENT } from "../../services/reviewService";
 import type { ProductReview } from "../../services/reviewService";
 import "../../css/ProductDetail.css";
@@ -161,8 +162,6 @@ const SHIPPING_METHODS: { id: ShippingMethod; label: string; estimate: string; f
   { id: "express", label: "Nhanh", estimate: "1–2 ngày", fee: 40000 },
 ];
 
-const formatVnd = (amount: number) => `${amount.toLocaleString("vi-VN")} ₫`;
-
 export default function ProductDetailPage() {
   const { language, categories } = useOutletContext<StorefrontContext>();
   const { id } = useParams<{ id: string }>();
@@ -170,7 +169,7 @@ export default function ProductDetailPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const [product, setProduct] = useState<Product | null>(null);
-  const [relatedProducts, setRelatedProducts] = useState<Product[]>([]);
+  const [related, setRelated] = useState<{ product: Product; items: Product[] } | null>(null);
   const [activeMediaIndex, setActiveMediaIndex] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [shippingMethod, setShippingMethod] = useState<ShippingMethod>("standard");
@@ -202,7 +201,7 @@ export default function ProductDetailPage() {
         const data = await ProductService.getById(id);
         if (!isActive) return;
 
-        if (data.status === "pending" || data.status === "hidden") {
+        if (!isStorefrontProduct(data)) {
           setError("Sản phẩm này chưa được hiển thị trên cửa hàng.");
         } else {
           setProduct(data);
@@ -228,44 +227,34 @@ export default function ProductDetailPage() {
   }, [id, reloadKey]);
 
   useEffect(() => {
-    let isActive = true;
-
-    if (!product) {
-      setRelatedProducts([]);
-      return () => {
-        isActive = false;
-      };
-    }
+    if (!product) return;
+    const controller = new AbortController();
+    const { signal } = controller;
 
     const loadRelatedProducts = async () => {
       try {
-        const products = await ProductService.getAll();
-        if (!isActive) return;
+        const products = await ProductService.getAll(signal);
+        if (signal.aborted) return;
 
         const category = product.category.trim().toLocaleLowerCase();
-        setRelatedProducts(
-          products
-            .filter(
-              (item) =>
-                item.id !== product.id &&
-                item.status !== "pending" &&
-                item.status !== "hidden" &&
-                item.category.trim().toLocaleLowerCase() === category,
-            )
-            .slice(0, 6),
-        );
+        const items = products
+          .filter(
+            (item) =>
+              item.id !== product.id &&
+              isStorefrontProduct(item) &&
+              item.category.trim().toLocaleLowerCase() === category,
+          )
+          .slice(0, 6);
+        setRelated({ product, items });
       } catch {
-        if (isActive) setRelatedProducts([]);
+        if (!signal.aborted) setRelated(null);
       }
     };
 
     void loadRelatedProducts();
 
-    return () => {
-      isActive = false;
-    };
+    return () => controller.abort();
   }, [product]);
-
 
   useEffect(() => {
     const loadReviews = () => {
@@ -280,6 +269,7 @@ export default function ProductDetailPage() {
     };
   }, [id]);
 
+  const relatedProducts = related && related.product === product ? related.items : [];
   const display = product && getProductDisplay(product, language);
   const videoSource = product?.video?.trim() ?? "";
   const mediaItems: ProductMedia[] = product

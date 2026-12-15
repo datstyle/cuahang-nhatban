@@ -3,47 +3,9 @@ import { useOutletContext } from "react-router-dom";
 import type { AdminOutletContext } from "../../layouts/AdminLayout";
 import { ORDER_UPDATED_EVENT, orderService } from "../../services/orderService";
 import type { OrderStatus, ShopOrder } from "../../services/orderService";
+import { formatVnd } from "../../utils/localize";
+import { getOrderTab, ORDER_STATUS_LABELS, ORDER_TABS, type OrderTab } from "../../utils/orderStatus";
 import { normalizeSearch } from "../../utils/normalizeSearch";
-
-type OrderFilter =
-  | "all"
-  | "awaiting-confirmation"
-  | "awaiting-pickup"
-  | "shipping"
-  | "delivered"
-  | "cancelled"
-  | "refund"
-  | "reviewed";
-
-const FILTERS: { id: OrderFilter; label: string }[] = [
-  { id: "all", label: "Tất cả" },
-  { id: "awaiting-confirmation", label: "Chờ xác nhận" },
-  { id: "awaiting-pickup", label: "Chờ lấy hàng" },
-  { id: "shipping", label: "Chờ giao hàng" },
-  { id: "delivered", label: "Đã giao" },
-  { id: "cancelled", label: "Đã hủy" },
-  { id: "refund", label: "Yêu cầu hoàn tiền" },
-  { id: "reviewed", label: "Đã đánh giá" },
-];
-
-const STATUS_LABELS: Record<OrderStatus, string> = {
-  pending: "Chờ xác nhận",
-  processing: "Chờ lấy hàng",
-  shipping: "Chờ giao hàng",
-  completed: "Đã giao",
-  cancelled: "Đã hủy",
-};
-
-const getOrderTab = (order: ShopOrder): OrderFilter => {
-  if (order.status === "cancelled") return "cancelled";
-  if (order.status === "shipping") return "shipping";
-  if (order.status === "completed") return "delivered";
-  if (order.status === "processing") return "awaiting-pickup";
-  return "awaiting-confirmation";
-};
-
-const formatPrice = (price: number) =>
-  `${new Intl.NumberFormat("vi-VN").format(price)} ₫`;
 
 const formatDate = (value: string) => {
   const date = new Date(value);
@@ -56,7 +18,7 @@ const formatDate = (value: string) => {
 export default function AdminOrdersPage() {
   const { searchTerm } = useOutletContext<AdminOutletContext>();
   const [orders, setOrders] = useState<ShopOrder[]>(orderService.getAll);
-  const [activeFilter, setActiveFilter] = useState<OrderFilter>("all");
+  const [activeFilter, setActiveFilter] = useState<OrderTab>("all");
   const [selectedOrder, setSelectedOrder] = useState<ShopOrder | null>(null);
   const [statusDraft, setStatusDraft] = useState<OrderStatus>("pending");
 
@@ -89,7 +51,7 @@ export default function AdminOrdersPage() {
 
   const normalizedSearch = normalizeSearch(searchTerm.trim());
   const visibleOrders = orders.filter((order) => {
-    const matchesFilter = activeFilter === "all" || getOrderTab(order) === activeFilter;
+    const matchesFilter = activeFilter === "all" || getOrderTab(order.status) === activeFilter;
     const searchableText = normalizeSearch(
       `${order.id} ${order.customerName} ${order.phone}`,
     );
@@ -104,7 +66,7 @@ export default function AdminOrdersPage() {
     <section className="admin-orders">
       <div className="admin-order-panel">
         <div className="admin-order-tabs" role="tablist" aria-label="Lọc đơn hàng">
-          {FILTERS.map((filter) => (
+          {ORDER_TABS.map((filter) => (
             <button
               key={filter.id}
               type="button"
@@ -145,10 +107,10 @@ export default function AdminOrdersPage() {
                       <span className="admin-customer-phone">{order.phone}</span>
                     </td>
                     <td>{order.paymentMethod}</td>
-                    <td><strong>{formatPrice(order.total)}</strong></td>
+                    <td><strong>{formatVnd(order.total)}</strong></td>
                     <td>
                       <span className={`admin-status status-${order.status}`}>
-                        {STATUS_LABELS[order.status]}
+                        {ORDER_STATUS_LABELS[order.status]}
                       </span>
                     </td>
                     <td>
@@ -201,16 +163,16 @@ export default function AdminOrdersPage() {
               <dt>Địa chỉ</dt><dd>{selectedOrder.address}</dd>
               <dt>Thanh toán</dt>
               <dd>{selectedOrder.paymentMethod} · {selectedOrder.paymentStatus === "paid" ? "Đã thanh toán" : "Chưa thanh toán"}</dd>
-              <dt>Trạng thái</dt><dd>{STATUS_LABELS[selectedOrder.status]}</dd>
+              <dt>Trạng thái</dt><dd>{ORDER_STATUS_LABELS[selectedOrder.status]}</dd>
               <dt>Sản phẩm</dt>
               <dd>
                 {selectedOrder.items.map((item) => (
                   <div key={item.productId}>
-                    {item.name} × {item.quantity} — {formatPrice(item.unitPrice * item.quantity)}
+                    {item.name} × {item.quantity} — {formatVnd(item.unitPrice * item.quantity)}
                   </div>
                 ))}
               </dd>
-              <dt>Tổng tiền</dt><dd>{formatPrice(selectedOrder.total)}</dd>
+              <dt>Tổng tiền</dt><dd>{formatVnd(selectedOrder.total)}</dd>
               <dt>Ngày đặt</dt><dd>{formatDate(selectedOrder.createdAt).date} {formatDate(selectedOrder.createdAt).time}</dd>
             </dl>
             {selectedOrder.status !== "cancelled" && (
@@ -222,7 +184,7 @@ export default function AdminOrdersPage() {
                     value={statusDraft}
                     onChange={(event) => setStatusDraft(event.target.value as OrderStatus)}
                   >
-                    {Object.entries(STATUS_LABELS)
+                    {Object.entries(ORDER_STATUS_LABELS)
                       .filter(([status]) => status !== "cancelled")
                       .map(([status, label]) => (
                         <option key={status} value={status}>{label}</option>

@@ -277,7 +277,6 @@
   min-height: 0;
 }
 
-/* Cột trái */
 .chat-list {
   width: 240px;
   border-right: 1px solid #eee;
@@ -380,7 +379,6 @@
   margin-top: 16px;
 }
 
-/* Cột phải */
 .chat-window {
   flex: 1;
   min-width: 0;
@@ -784,85 +782,6 @@
 .chat-send:disabled {
   color: #c9c9c9;
   cursor: default;
-}
-
-@media (max-width: 700px) {
-  .chat-popup {
-    right: 8px;
-    width: calc(100vw - 96px);
-    height: min(620px, calc(100vh - 82px));
-  }
-
-  .chat-list {
-    width: 190px;
-    flex-basis: 190px;
-  }
-
-  .chat-list-tools {
-    gap: 4px;
-    padding: 9px 6px;
-  }
-
-  .chat-filter {
-    width: 66px;
-    font-size: 0.72rem;
-  }
-}
-
-@media (max-width: 520px) {
-  .chat-popup {
-    top: 66px;
-    right: 6px;
-    width: calc(100vw - 92px);
-    height: calc(100vh - 76px);
-  }
-
-  .chat-list {
-    width: 128px;
-    flex-basis: 128px;
-  }
-
-  .chat-list-tools {
-    flex-wrap: wrap;
-  }
-
-  .chat-filter {
-    width: 100%;
-    padding-left: 6px;
-  }
-
-  .chat-conv {
-    gap: 6px;
-    padding: 8px 6px;
-  }
-
-  .chat-avatar {
-    width: 30px;
-    height: 30px;
-  }
-
-  .chat-conv-top {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 1px;
-  }
-
-  .chat-conv-top small {
-    display: none;
-  }
-
-  .chat-conv-last {
-    font-size: 0.7rem;
-  }
-
-  .chat-messages {
-    padding: 10px;
-  }
-
-  .chat-notice {
-    padding: 8px;
-    font-size: 0.7rem;
-  }
 }
 .account-wrap {
   position: absolute;

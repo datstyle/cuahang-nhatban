@@ -171,35 +171,3 @@
 .orders-empty p {
   margin: 0;
 }
-
-@media (max-width: 640px) {
-  .orders-page {
-    padding: 20px 14px 32px;
-  }
-
-  .orders-page-header,
-  .orders-card-header,
-  .orders-card-footer {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .orders-card-meta {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .orders-card-item {
-    grid-template-columns: 48px minmax(0, 1fr);
-  }
-
-  .orders-card-item > img,
-  .orders-item-placeholder {
-    width: 48px;
-    height: 48px;
-  }
-
-  .orders-card-item > strong {
-    grid-column: 2;
-  }
-}

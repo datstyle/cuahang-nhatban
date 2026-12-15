@@ -42,19 +42,23 @@ const removeStatusOverride = (id: string): void => {
     }
 };
 
-const applyStatusOverrides = (product: Product): Product => {
-    const status = loadStatusOverrides()[product.id];
+const applyStatusOverride = (
+    product: Product,
+    overrides = loadStatusOverrides(),
+): Product => {
+    const status = overrides[product.id];
     return status ? { ...product, status } : product;
 };
 
 export const ProductService = {
-    getAll: async (): Promise<Product[]> => {
-        const { data } = await api.get<Product[]>(productUrl);
-        return data.map(applyStatusOverrides);
+    getAll: async (signal?: AbortSignal): Promise<Product[]> => {
+        const { data } = await api.get<Product[]>(productUrl, { signal });
+        const overrides = loadStatusOverrides();
+        return data.map((product) => applyStatusOverride(product, overrides));
     },
     getById: async (id: string): Promise<Product> => {
         const { data } = await api.get<Product>(`${productUrl}/${id}`);
-        return applyStatusOverrides(data);
+        return applyStatusOverride(data);
     },
     create: async (product: ProductFromData): Promise<Product> => {
         const hostedProduct = await uploadProductImages(product);
@@ -95,32 +99,24 @@ export const ProductService = {
         product: Product,
         status: ProductStatus,
     ): Promise<ProductStatusUpdateResult> => {
-        try {
-            const { data } = await api.patch<Product>(
-                `${productUrl}/${product.id}`,
-                { status },
-                { timeout: 30000 },
-            );
+        const response = await api.patch<Product>(
+            `${productUrl}/${product.id}`,
+            { status },
+            { timeout: 30000 },
+        ).catch(() => null);
+        const data = response?.data;
 
-            if (data.status === status) {
-                removeStatusOverride(product.id);
-                return {
-                    product: { ...product, ...data, status },
-                    localOnly: false,
-                };
-            }
-        } catch {
-            const savedLocally = saveStatusOverride(product.id, status);
+        if (data?.status === status) {
+            removeStatusOverride(product.id);
             return {
-                product: { ...product, status },
-                localOnly: savedLocally,
+                product: { ...product, ...data, status },
+                localOnly: false,
             };
         }
 
-        const savedLocally = saveStatusOverride(product.id, status);
         return {
             product: { ...product, status },
-            localOnly: savedLocally,
+            localOnly: saveStatusOverride(product.id, status),
         };
-    }
+    },
 };

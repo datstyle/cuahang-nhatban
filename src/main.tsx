@@ -10,6 +10,7 @@ import { ProductSoundProvider } from "./context/ProductSoundProvider";
 import App from "./App";
 import ToastProvider from "./context/ToastProvider";
 import LanguageProvider from "./context/LanguageProvider";
+import "./css/responsive.css";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

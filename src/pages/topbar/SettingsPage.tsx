@@ -1,9 +1,10 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { Link, Navigate, useLocation } from "react-router-dom";
-import { useProductSound } from "../../context/ProductSoundProvider";
+import type { AuthUser } from "../../context/authContext";
+import { useProductSound } from "../../context/productSoundContext";
 import useAuth from "../../types/useAuth";
-import type { ProductSoundTheme } from "../../types";
+import type { ProductSoundSettings } from "../../types";
 import { authService } from "../../services/authService";
 import {
   settingsService,
@@ -49,6 +50,13 @@ const SETTINGS_MENU = [
 
 export default function SettingsPage() {
   const { user } = useAuth();
+  if (!user) return <Navigate to="/login" replace />;
+
+  return <SettingsContent key={user.email} user={user} />;
+}
+
+function SettingsContent({ user }: { user: AuthUser }) {
+  const email = user.email ?? "";
   const location = useLocation();
 
   const activeSection =
@@ -58,8 +66,6 @@ export default function SettingsPage() {
 
   const { updateSettings: updateProductSoundSettings } =
     useProductSound();
-
-  const email = user?.email ?? "";
 
   const [settings, setSettings] = useState<UserSettings>(() =>
     settingsService.load(email),
@@ -83,11 +89,16 @@ export default function SettingsPage() {
   const [showBankForm, setShowBankForm] = useState(false);
   const [showAddressForm, setShowAddressForm] = useState(false);
 
-  if (!user) return <Navigate to="/login" replace />;
-
   const saveSettings = (nextSettings: UserSettings) => {
     setSettings(nextSettings);
     settingsService.save(email, nextSettings);
+  };
+
+  const closeBankForm = () => {
+    setBankName("");
+    setAccountName("");
+    setAccountNumber("");
+    setShowBankForm(false);
   };
 
   const addBankAccount = (event: FormEvent<HTMLFormElement>) => {
@@ -105,10 +116,14 @@ export default function SettingsPage() {
       bankAccounts: [...settings.bankAccounts, bankAccount],
     });
 
-    setBankName("");
-    setAccountName("");
-    setAccountNumber("");
-    setShowBankForm(false);
+    closeBankForm();
+  };
+
+  const closeAddressForm = () => {
+    setRecipient("");
+    setPhone("");
+    setAddress("");
+    setShowAddressForm(false);
   };
 
   const removeBankAccount = (id: string) => {
@@ -136,10 +151,7 @@ export default function SettingsPage() {
       addresses: [...settings.addresses, newAddress],
     });
 
-    setRecipient("");
-    setPhone("");
-    setAddress("");
-    setShowAddressForm(false);
+    closeAddressForm();
   };
 
   const removeAddress = (id: string) => {
@@ -151,7 +163,7 @@ export default function SettingsPage() {
       remainingAddresses.length > 0 &&
       !remainingAddresses.some((item) => item.isDefault)
     ) {
-      remainingAddresses[0].isDefault = true;
+      remainingAddresses[0] = { ...remainingAddresses[0], isDefault: true };
     }
 
     saveSettings({
@@ -183,32 +195,8 @@ export default function SettingsPage() {
     });
   };
 
-  const updateProductSoundEnabled = (enabled: boolean) => {
-    const productSounds = {
-      ...settings.productSounds,
-      enabled,
-    };
-
-    saveSettings({ ...settings, productSounds });
-    updateProductSoundSettings(productSounds);
-  };
-
-  const updateProductSoundTheme = (theme: ProductSoundTheme) => {
-    const productSounds = {
-      ...settings.productSounds,
-      theme,
-    };
-
-    saveSettings({ ...settings, productSounds });
-    updateProductSoundSettings(productSounds);
-  };
-
-  const updateProductSoundVolume = (volume: number) => {
-    const productSounds = {
-      ...settings.productSounds,
-      volume,
-    };
-
+  const updateProductSound = (changes: Partial<ProductSoundSettings>) => {
+    const productSounds = { ...settings.productSounds, ...changes };
     saveSettings({ ...settings, productSounds });
     updateProductSoundSettings(productSounds);
   };
@@ -273,7 +261,6 @@ export default function SettingsPage() {
       </header>
 
       <div className="settings-layout">
-        {/* Menu bên trái */}
         <aside className="settings-sidebar">
           <div className="settings-sidebar-account">
             <span className="settings-avatar">
@@ -317,14 +304,12 @@ export default function SettingsPage() {
           </nav>
         </aside>
 
-        {/* Nội dung bên phải */}
         <div className="settings-content">
           <div className="settings-content-header">
             <h2>{activeSection.label}</h2>
             <p>{activeSection.description}</p>
           </div>
 
-          {/* Địa chỉ nhận hàng */}
           <section
             className="settings-section"
             id="addresses"
@@ -445,12 +430,7 @@ export default function SettingsPage() {
                   <button
                     className="settings-secondary"
                     type="button"
-                    onClick={() => {
-                      setShowAddressForm(false);
-                      setRecipient("");
-                      setPhone("");
-                      setAddress("");
-                    }}
+                    onClick={closeAddressForm}
                   >
                     Hủy
                   </button>
@@ -466,7 +446,6 @@ export default function SettingsPage() {
             )}
           </section>
 
-          {/* Tài khoản ngân hàng */}
           <section
             className="settings-section"
             id="bank-accounts"
@@ -571,12 +550,7 @@ export default function SettingsPage() {
                   <button
                     className="settings-secondary"
                     type="button"
-                    onClick={() => {
-                      setShowBankForm(false);
-                      setBankName("");
-                      setAccountName("");
-                      setAccountNumber("");
-                    }}
+                    onClick={closeBankForm}
                   >
                     Hủy
                   </button>
@@ -592,7 +566,6 @@ export default function SettingsPage() {
             )}
           </section>
 
-          {/* Đổi mật khẩu */}
           <section
             className="settings-section"
             id="password"
@@ -661,7 +634,6 @@ export default function SettingsPage() {
             </form>
           </section>
 
-          {/* Thông báo */}
           <section
             className="settings-section"
             id="notifications"
@@ -736,7 +708,6 @@ export default function SettingsPage() {
             </p>
           </section>
 
-          {/* Âm thanh */}
           <section
             className="settings-section"
             id="product-sounds"
@@ -756,7 +727,7 @@ export default function SettingsPage() {
                 role="switch"
                 checked={settings.productSounds.enabled}
                 onChange={(event) =>
-                  updateProductSoundEnabled(event.target.checked)
+                  updateProductSound({ enabled: event.target.checked })
                 }
               />
             </label>
@@ -784,7 +755,7 @@ export default function SettingsPage() {
                           settings.productSounds.theme === option.value
                         }
                         onChange={() =>
-                          updateProductSoundTheme(option.value)
+                          updateProductSound({ theme: option.value })
                         }
                       />
 
@@ -806,7 +777,7 @@ export default function SettingsPage() {
                     value={settings.productSounds.volume}
                     aria-label="Âm lượng âm thanh sản phẩm"
                     onChange={(event) =>
-                      updateProductSoundVolume(Number(event.target.value))
+                      updateProductSound({ volume: Number(event.target.value) })
                     }
                   />
                 </label>
@@ -818,7 +789,6 @@ export default function SettingsPage() {
             </p>
           </section>
 
-          {/* Quyền riêng tư */}
           <section
             className="settings-section settings-privacy"
             id="privacy"

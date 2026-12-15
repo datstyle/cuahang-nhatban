@@ -1,7 +1,7 @@
 (async () => {
   const BASE = "https://6b052ff5db01cf4636082dad.mockapi.io/api/v1";
-const USD_RATE = 25835; // 1 USD ≈ 25.835 VND
-const JPY_RATE = 162.23; // 1 JPY ≈ 162,23 VND
+const USD_RATE = 25835;
+const JPY_RATE = 162.23;
 const round2 = (n) => Math.round(n * 100) / 100;
 
 const categories = [

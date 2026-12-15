@@ -136,30 +136,3 @@
   font-size: 13px;
   text-decoration: none;
 }
-
-@media (max-width: 900px) {
-  .site-footer-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 28px 36px;
-  }
-}
-
-@media (max-width: 560px) {
-  .site-footer {
-    margin-top: 28px;
-    padding: 28px 18px 16px;
-  }
-
-  .site-footer-grid {
-    grid-template-columns: 1fr;
-    gap: 24px;
-    padding-bottom: 24px;
-  }
-
-  .site-footer-bottom {
-    display: flex;
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 8px;
-  }
-}

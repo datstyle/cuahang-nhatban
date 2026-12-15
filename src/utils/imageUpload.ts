@@ -23,8 +23,8 @@ export const imageFileToDataUrl = (
     reader.onload = () => {
       const image = new Image();
       image.onload = () => {
-        const maxDimension = options.maxDimension ?? 700;
-        const quality = options.quality ?? 0.65;
+        const maxDimension = options.maxDimension ?? 1400;
+        const quality = options.quality ?? 0.85;
         const scale = Math.min(1, maxDimension / Math.max(image.width, image.height));
         const canvas = document.createElement("canvas");
         canvas.width = Math.max(1, Math.round(image.width * scale));

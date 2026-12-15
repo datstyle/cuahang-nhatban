@@ -9,7 +9,7 @@ import type { OrderPaymentStatus } from "../services/orderService";
 import { ProductService } from "../services/productService";
 import { settingsService } from "../services/settingsService";
 import type { CartItem } from "../types";
-import { getCategoryLabel, getProductDisplay } from "../utils/localize";
+import { formatVnd, getCategoryLabel, getProductDisplay } from "../utils/localize";
 import "../css/CheckoutModal.css";
 
 type ShippingMethod = NonNullable<CartItem["shippingMethod"]>;
@@ -40,8 +40,6 @@ const SHIPPING_METHODS: Record<ShippingMethod, { label: string; fee: number }> =
   standard: { label: "Đường biển - Tiết kiệm", fee: 25000 },
   express: { label: "Đường hàng không - Nhanh", fee: 40000 },
 };
-
-const formatVnd = (amount: number) => `${amount.toLocaleString("vi-VN")} ₫`;
 
 export default function CheckoutModal({ productIds, voucherCode = "", onClose }: CheckoutModalProps) {
   const { language, categories } = useOutletContext<StorefrontContext>();

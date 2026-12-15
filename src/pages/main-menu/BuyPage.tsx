@@ -3,22 +3,14 @@ import type { ChangeEvent, FormEvent } from "react";
 import { useLocation } from "react-router-dom";
 import useAuth from "../../types/useAuth";
 import { ORDER_UPDATED_EVENT, orderService } from "../../services/orderService";
-import type { OrderStatus, ShopOrder } from "../../services/orderService";
+import type { ShopOrder } from "../../services/orderService";
 import { reviewService, REVIEW_UPDATED_EVENT } from "../../services/reviewService";
 import type { ProductReview, ReviewMedia } from "../../services/reviewService";
 import { uploadReviewMedia } from "../../services/imageHostingService";
 import ShopAvatar from "../../components/Chat/ShopAvatar";
+import { formatVnd } from "../../utils/localize";
+import { getOrderTab, ORDER_STATUS_LABELS, ORDER_TABS, type OrderTab } from "../../utils/orderStatus";
 import "../../css/BuyPage.css";
-
-type OrderTab =
-  | "all"
-  | "awaiting-confirmation"
-  | "awaiting-pickup"
-  | "shipping"
-  | "delivered"
-  | "cancelled"
-  | "refund"
-  | "reviewed";
 
 interface OrderFilters {
   keyword: string;
@@ -42,17 +34,6 @@ interface ReviewAttachment {
   previewUrl: string;
 }
 
-const orderTabs: { id: OrderTab; label: string }[] = [
-  { id: "all", label: "Tất cả" },
-  { id: "awaiting-confirmation", label: "Chờ xác nhận" },
-  { id: "awaiting-pickup", label: "Chờ lấy hàng" },
-  { id: "shipping", label: "Chờ giao hàng" },
-  { id: "delivered", label: "Đã giao" },
-  { id: "cancelled", label: "Đã hủy" },
-  { id: "refund", label: "Yêu cầu hoàn tiền" },
-  { id: "reviewed", label: "Đã đánh giá" },
-];
-
 const initialFilters: OrderFilters = {
   keyword: "",
   date: "",
@@ -70,27 +51,6 @@ const CANCELLATION_REASONS = [
   "Thời gian giao hàng lâu",
   "Lý do khác",
 ];
-
-const getOrderTab = (order: ShopOrder): OrderTab => {
-  if (order.status === "cancelled") return "cancelled";
-  if (order.status === "shipping") return "shipping";
-  if (order.status === "completed") return "delivered";
-  if (order.status === "processing") return "awaiting-pickup";
-  return "awaiting-confirmation";
-};
-
-const getStatusLabel = (status: OrderStatus) => {
-  const labels: Record<OrderStatus, string> = {
-    pending: "Chờ xác nhận",
-    processing: "Chờ lấy hàng",
-    shipping: "Chờ giao hàng",
-    completed: "Đã giao",
-    cancelled: "Đã hủy",
-  };
-  return labels[status];
-};
-
-const formatVnd = (amount: number) => `${amount.toLocaleString("vi-VN")} ₫`;
 
 const toLocalDateInput = (dateString: string) => {
   const date = new Date(dateString);
@@ -302,7 +262,7 @@ export default function BuyPage() {
         order,
         item,
         review,
-        statusTab: review ? "reviewed" : getOrderTab(order),
+        statusTab: review ? "reviewed" : getOrderTab(order.status),
       };
     }),
   );
@@ -346,7 +306,7 @@ export default function BuyPage() {
   return (
     <main className="buy-page">
       <nav className="buy-tabs" aria-label="Trạng thái đơn hàng">
-        {orderTabs.map((tab) => (
+        {ORDER_TABS.map((tab) => (
           <button
             key={tab.id}
             type="button"
@@ -416,7 +376,7 @@ export default function BuyPage() {
             onChange={(event) => updateFilter("status", event.target.value)}
           >
             <option value="all">Tất cả</option>
-            {orderTabs.slice(1).map((tab) => (
+            {ORDER_TABS.slice(1).map((tab) => (
               <option key={tab.id} value={tab.id}>{tab.label}</option>
             ))}
           </select>
@@ -485,7 +445,7 @@ export default function BuyPage() {
                   <td>{item.shopName || "	Truyện anime Shop"}</td>
                   <td>
                     <span className={`buy-order-status buy-order-status-${order.status}`}>
-                      {getStatusLabel(order.status)}
+                      {ORDER_STATUS_LABELS[order.status]}
                     </span>
                   </td>
                   <td>
@@ -785,7 +745,7 @@ export default function BuyPage() {
             </h2>
             <dl className="buy-order-detail-list">
               <div><dt>Mã đơn hàng</dt><dd>#{selectedOrder.id}</dd></div>
-              <div><dt>Trạng thái</dt><dd>{getStatusLabel(selectedOrder.status)}</dd></div>
+              <div><dt>Trạng thái</dt><dd>{ORDER_STATUS_LABELS[selectedOrder.status]}</dd></div>
               <div><dt>Thanh toán</dt><dd>{selectedOrder.paymentMethod}</dd></div>
               <div><dt>Tổng tiền</dt><dd>{formatVnd(selectedOrder.total)}</dd></div>
               {selectedOrder.cancellationReason && (

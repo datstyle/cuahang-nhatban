@@ -25,7 +25,6 @@
   margin: 0;
 }
 
-/* Header */
 
 .settings-header {
   margin-bottom: 24px;
@@ -43,7 +42,6 @@
   color: var(--settings-muted);
 }
 
-/* Layout */
 
 .settings-layout {
   display: grid;
@@ -60,7 +58,6 @@
   background: #fff;
 }
 
-/* Sidebar */
 
 .settings-sidebar-account {
   display: flex;
@@ -127,7 +124,6 @@
   font-weight: 600;
 }
 
-/* Nội dung */
 
 .settings-content {
   min-height: 374px;
@@ -175,7 +171,6 @@
   text-align: center;
 }
 
-/* Danh sách thông tin đã lưu */
 
 .settings-list {
   border-top: 1px solid #eee;
@@ -224,7 +219,6 @@
   font-weight: 400;
 }
 
-/* Button */
 
 .settings-page button,
 .settings-page input {
@@ -276,7 +270,6 @@
   color: #bc2c3b;
 }
 
-/* Form */
 
 .settings-form {
   display: grid;
@@ -347,7 +340,6 @@
   max-width: 420px;
 }
 
-/* Công tắc bật tắt */
 
 .settings-toggle {
   display: flex;
@@ -417,7 +409,6 @@
   transform: translateX(17px);
 }
 
-/* Âm thanh */
 
 .settings-sound-options {
   display: grid;
@@ -481,7 +472,6 @@
   accent-color: var(--settings-accent);
 }
 
-/* Thông báo trạng thái */
 
 .settings-page .settings-note {
   margin-top: 16px;
@@ -502,7 +492,6 @@
   color: #287d46;
 }
 
-/* Xóa tài khoản */
 
 .settings-delete-account {
   display: flex;
@@ -546,97 +535,4 @@
 ):focus-visible {
   outline: 2px solid #b42332;
   outline-offset: 3px;
-}
-
-/* Tablet */
-
-@media (max-width: 800px) {
-  .settings-layout {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
-  }
-
-  .settings-sidebar-account {
-    padding: 14px 16px;
-  }
-
-  .settings-nav {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
-    padding: 6px 8px;
-  }
-
-  .settings-nav a {
-    padding: 8px 10px;
-    border: 0;
-    border-bottom: 2px solid transparent;
-  }
-
-  .settings-nav a.active {
-    border-bottom-color: var(--settings-accent);
-  }
-}
-
-/* Mobile */
-
-@media (max-width: 520px) {
-  .settings-page {
-    width: calc(100% - 24px);
-    margin: 20px auto 32px;
-  }
-
-  .settings-header {
-    margin-bottom: 16px;
-  }
-
-  .settings-header h1 {
-    font-size: 23px;
-  }
-
-  .settings-content-header,
-  .settings-section {
-    padding: 18px 16px;
-  }
-
-  .settings-content {
-    min-height: 300px;
-  }
-
-  .settings-list-header,
-  .settings-saved-item,
-  .settings-delete-account {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .settings-form {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .settings-bank-form,
-  .settings-address-form {
-    padding: 14px;
-  }
-
-  .settings-form input {
-    font-size: 16px;
-  }
-
-  .settings-toggle {
-    gap: 14px;
-  }
-
-  .settings-volume {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .settings-page *,
-  .settings-page *::before,
-  .settings-page *::after {
-    transition: none;
-  }
 }

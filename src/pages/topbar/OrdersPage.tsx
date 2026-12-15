@@ -2,6 +2,7 @@ import { Link, useLocation } from "react-router-dom";
 import useAuth from "../../types/useAuth";
 import { orderService } from "../../services/orderService";
 import type { OrderStatus } from "../../services/orderService";
+import { formatVnd } from "../../utils/localize";
 import "../../css/Orders.css";
 
 const STATUS_LABELS: Record<OrderStatus, string> = {
@@ -11,8 +12,6 @@ const STATUS_LABELS: Record<OrderStatus, string> = {
   completed: "Giao hàng thành công",
   cancelled: "Đã hủy đơn hàng",
 };
-
-const formatVnd = (amount: number) => `${amount.toLocaleString("vi-VN")} ₫`;
 
 const formatDate = (value: string) =>
   new Intl.DateTimeFormat("vi-VN", {

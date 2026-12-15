@@ -1,28 +1,28 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import type { ProductSoundSettings } from "../types";
 import useAuth from "../types/useAuth";
 import { settingsService } from "../services/settingsService";
 import { getProductSoundFile, type ProductSoundAction } from "../utils/productSounds";
+import { ProductSoundContext } from "./productSoundContext";
 
-interface ProductSoundContextValue {
-  updateSettings: (settings: ProductSoundSettings) => void;
+function loadSoundSettings(email: string) {
+  return { email, settings: settingsService.load(email).productSounds };
 }
-
-const ProductSoundContext = createContext<ProductSoundContextValue | null>(null);
 
 export function ProductSoundProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
   const email = user?.email ?? "";
   const hoverAudioRef = useRef<HTMLAudioElement>(null);
   const clickAudioRef = useRef<HTMLAudioElement>(null);
-  const [settings, setSettings] = useState<ProductSoundSettings>(
-    () => settingsService.load(email).productSounds,
-  );
+  const [savedSound, setSavedSound] = useState(() => loadSoundSettings(email));
+  const currentSound = savedSound.email === email ? savedSound : loadSoundSettings(email);
+  if (savedSound.email !== email) setSavedSound(currentSound);
+  const { settings } = currentSound;
 
-  useEffect(() => {
-    setSettings(settingsService.load(email).productSounds);
-  }, [email]);
+  const updateSettings = (nextSettings: ProductSoundSettings) => {
+    setSavedSound({ email, settings: nextSettings });
+  };
 
   const playSound = useCallback((action: ProductSoundAction) => {
     if (!settings.enabled) return;
@@ -67,19 +67,10 @@ export function ProductSoundProvider({ children }: { children: ReactNode }) {
   }, [playSound]);
 
   return (
-    <ProductSoundContext.Provider value={{ updateSettings: setSettings }}>
+    <ProductSoundContext.Provider value={{ updateSettings }}>
       <audio ref={hoverAudioRef} preload="none" aria-hidden="true" />
       <audio ref={clickAudioRef} preload="none" aria-hidden="true" />
       {children}
     </ProductSoundContext.Provider>
   );
-}
-
-export function useProductSound() {
-  const context = useContext(ProductSoundContext);
-  if (!context) {
-    throw new Error("useProductSound phải được dùng bên trong ProductSoundProvider");
-  }
-
-  return context;
 }

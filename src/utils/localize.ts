@@ -41,6 +41,10 @@ const priceFormatters = {
 const VND_PER_USD = 27_000;
 const VND_PER_JPY = 179;
 
+export function formatVnd(amount: number): string {
+  return `${amount.toLocaleString("vi-VN")} ₫`;
+}
+
 export function convertVndPrice(amount: number) {
   return {
     usd: Math.round((amount / VND_PER_USD) * 100) / 100,
@@ -64,7 +68,6 @@ export function formatPriceByLanguage(
   return priceFormatters[lang].format(amount);
 }
 
-// Lấy giá bán thực tế của sản phẩm
 export function getProductPrice(product: Product): number {
   const discountedPrice = product.discountedPrice;
 
@@ -80,7 +83,6 @@ export function getProductPrice(product: Product): number {
   return product.price;
 }
 
-// Lấy phần trăm giảm giá
 export function getDiscountPercent(product: Product): number {
   if (product.price <= 0) return 0;
 
@@ -91,7 +93,6 @@ export function getDiscountPercent(product: Product): number {
   );
 }
 
-// Lấy thông tin sản phẩm theo ngôn ngữ
 export function getProductDisplay(product: Product, lang: Lang) {
   const translations = {
     vi: {

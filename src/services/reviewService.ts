@@ -1,3 +1,5 @@
+import { readStoredArray } from "../utils/storage";
+
 export interface ReviewMedia {
   type: "image";
   url: string;
@@ -20,15 +22,7 @@ export interface ProductReview {
 const STORAGE_KEY = "japan-shop-product-reviews";
 export const REVIEW_UPDATED_EVENT = "japan-shop-product-reviews-updated";
 
-const loadReviews = (): ProductReview[] => {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    const reviews: unknown = raw ? JSON.parse(raw) : [];
-    return Array.isArray(reviews) ? (reviews as ProductReview[]) : [];
-  } catch {
-    return [];
-  }
-};
+const loadReviews = () => readStoredArray<ProductReview>(STORAGE_KEY);
 
 export const reviewService = {
   getByUserEmail: (email: string): ProductReview[] => {
@@ -38,9 +32,10 @@ export const reviewService = {
 
   save: (review: Omit<ProductReview, "id" | "createdAt">): ProductReview | null => {
     const reviews = loadReviews();
+    const normalizedEmail = review.userEmail.trim().toLowerCase();
     const alreadyReviewed = reviews.some(
       (savedReview) =>
-        savedReview.userEmail.toLowerCase() === review.userEmail.trim().toLowerCase() &&
+        savedReview.userEmail.toLowerCase() === normalizedEmail &&
         savedReview.orderId === review.orderId &&
         savedReview.productId === review.productId,
     );
@@ -61,10 +56,10 @@ export const reviewService = {
       return null;
     }
   },
-  getByProductId: (productId: string): ProductReview[] => 
+  getByProductId: (productId: string): ProductReview[] =>
     loadReviews()
-        .filter((review) => review.productId === productId)
-        .sort((ReviewA, ReviewB) => new Date(ReviewB.createdAt).getTime() - new Date(ReviewA.createdAt).getTime()
+      .filter((review) => review.productId === productId)
+      .sort((first, second) =>
+        new Date(second.createdAt).getTime() - new Date(first.createdAt).getTime(),
       ),
-
 };

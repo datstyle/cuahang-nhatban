@@ -15,6 +15,10 @@ const PRODUCT_VIDEO_ENABLED = true;
 const MAX_EXTRA_IMAGES = 8;
 type ProductTranslationLanguage = Exclude<Lang, "vi">;
 type ProductTranslations = Record<ProductTranslationLanguage, { name: string; description: string }>;
+type ProductTranslationState =
+  | { status: "waiting" | "translating" }
+  | { status: "ready"; translations: ProductTranslations }
+  | { status: "error"; message: string };
 
 const emptyTranslations: ProductTranslations = {
   en: { name: "", description: "" },
@@ -113,11 +117,7 @@ export default function AdminAddProductPage() {
   const [activePreviewImage, setActivePreviewImage] = useState(0);
   const [video, setVideo] = useState("");
   const [previewLanguage, setPreviewLanguage] = useState<Lang>("vi");
-  const [translations, setTranslations] = useState<ProductTranslations>(emptyTranslations);
-  const [translationStatus, setTranslationStatus] = useState<
-    "waiting" | "translating" | "ready" | "error"
-  >("waiting");
-  const [translationError, setTranslationError] = useState("");
+  const [translation, setTranslation] = useState<ProductTranslationState>({ status: "waiting" });
   const [translationRetry, setTranslationRetry] = useState(0);
   const [loadingCategories, setLoadingCategories] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -132,7 +132,9 @@ export default function AdminAddProductPage() {
     Number.isInteger(Number(stock)) &&
     Number(stock) >= 0,
   );
-  const hasTranslatableText = Boolean(name.trim());
+  const translationStatus = translation.status;
+  const translations = translation.status === "ready" ? translation.translations : emptyTranslations;
+  const translationError = translation.status === "error" ? translation.message : "";
 
   useEffect(() => {
     let isMounted = true;
@@ -154,71 +156,67 @@ export default function AdminAddProductPage() {
   }, []);
 
   useEffect(() => {
-    if (!hasTranslatableText) {
-      setTranslations(emptyTranslations);
-      setTranslationStatus("waiting");
-      setTranslationError("");
-      return;
-    }
+    const sourceName = name.trim();
+    if (!sourceName) return;
 
+    const sourceDescription = description.trim();
     const controller = new AbortController();
-    const timer = window.setTimeout(() => {
-      setTranslationStatus("translating");
-      setTranslationError("");
-      setTranslations(emptyTranslations);
+    const { signal } = controller;
 
-      const sourceName = name.trim();
-      const sourceDescription = description.trim();
-      void (async () => {
-        try {
-          const nameEn = await translateText(sourceName, "en", controller.signal);
-          const descriptionEn = await translateText(sourceDescription, "en", controller.signal);
-          const nameJa = await translateText(sourceName, "ja", controller.signal);
-          const descriptionJa = await translateText(sourceDescription, "ja", controller.signal);
+    const translateProduct = async () => {
+      setTranslation({ status: "translating" });
+      try {
+        const nameEn = await translateText(sourceName, "en", signal);
+        const descriptionEn = await translateText(sourceDescription, "en", signal);
+        const nameJa = await translateText(sourceName, "ja", signal);
+        const descriptionJa = await translateText(sourceDescription, "ja", signal);
 
-          if (controller.signal.aborted) return;
+        if (signal.aborted) return;
 
-          setTranslations({
+        setTranslation({
+          status: "ready",
+          translations: {
             en: { name: nameEn, description: descriptionEn },
             ja: { name: nameJa, description: descriptionJa },
-          });
-          setTranslationStatus("ready");
-        } catch (error) {
-          if (controller.signal.aborted) return;
-          setTranslationStatus("error");
-          setTranslationError(
-            error instanceof Error
-              ? error.message
-              : "Không dịch được nội dung. Vui lòng thử lại.",
-          );
-        }
-      })();
+          },
+        });
+      } catch (error) {
+        if (signal.aborted) return;
+        setTranslation({
+          status: "error",
+          message: error instanceof Error
+            ? error.message
+            : "Không dịch được nội dung. Vui lòng thử lại.",
+        });
+      }
+    };
+
+    const timer = window.setTimeout(() => {
+      void translateProduct();
     }, 1500);
 
-    setTranslationStatus("waiting");
-    setTranslations(emptyTranslations);
     return () => {
       window.clearTimeout(timer);
       controller.abort();
     };
-  }, [name, description, hasTranslatableText, translationRetry]);
+  }, [name, description, translationRetry]);
 
-  const handleMainImageSelect = async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.currentTarget.files?.[0];
-    event.currentTarget.value = "";
-    if (!file) return;
+      const handleMainImageSelect = async (event: ChangeEvent<HTMLInputElement>) => {
+      const file = event.currentTarget.files?.[0];
+      event.currentTarget.value = "";
+      if (!file) return;
 
-    setProcessingImages(true);
-    setError("");
-    try {
-      setImage(await imageFileToDataUrl(file));
-      setActivePreviewImage(0);
-    } catch {
-      setError("Không thể tải ảnh. Hãy chọn ảnh hợp lệ, dung lượng tối đa 15 MB.");
-    } finally {
-      setProcessingImages(false);
-    }
-  };
+      setProcessingImages(true);
+      setError("");
+      try {
+        setImage(await imageFileToDataUrl(file, { maxDimension: 1600, quality: 0.9 }));
+        setActivePreviewImage(0);
+      } catch {
+        setError("Không thể tải ảnh. Hãy chọn ảnh hợp lệ, dung lượng tối đa 15 MB.");
+      } finally {
+        setProcessingImages(false);
+      }
+    };
 
   const handleAdditionalImagesSelect = async (
     event: ChangeEvent<HTMLInputElement>,
@@ -239,9 +237,9 @@ export default function AdminAddProductPage() {
 
     try {
       const selectedImages = await Promise.all(
-        selectedFiles.map((file) =>
+          selectedFiles.map((file) =>
             imageFileToDataUrl(file, { maxDimension: 1400, quality: 0.85 }),
-        ),
+          ),
       );
       setAdditionalImages((current) =>
         [...current, ...selectedImages].slice(0, MAX_EXTRA_IMAGES),
@@ -357,7 +355,10 @@ export default function AdminAddProductPage() {
             <span>Tên sản phẩm</span>
             <input
               value={name}
-              onChange={(event) => setName(event.target.value)}
+              onChange={(event) => {
+                setName(event.target.value);
+                setTranslation({ status: "waiting" });
+              }}
               placeholder="Nhập tên sản phẩm..."
               required
             />
@@ -461,7 +462,10 @@ export default function AdminAddProductPage() {
             <span>Mô tả sản phẩm</span>
             <textarea
               value={description}
-              onChange={(event) => setDescription(event.target.value)}
+              onChange={(event) => {
+                setDescription(event.target.value);
+                setTranslation({ status: "waiting" });
+              }}
               placeholder="Nhập mô tả sản phẩm..."
               rows={7}
             />
@@ -526,7 +530,10 @@ export default function AdminAddProductPage() {
                   <span>{translationError}</span>
                   <button
                     type="button"
-                    onClick={() => setTranslationRetry((attempt) => attempt + 1)}
+                    onClick={() => {
+                      setTranslation({ status: "waiting" });
+                      setTranslationRetry((attempt) => attempt + 1);
+                    }}
                   >
                     Thử lại
                   </button>

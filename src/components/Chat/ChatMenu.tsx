@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import type { Category } from "../../types";
 import useAuth from "../../types/useAuth";
 import useClickOutside from "../menu/useClickOutside";
 import TopBarButton from "../menu/TopBarButton";
 import useLanguage from "../../hooks/useLanguage";
 import type { Conversation } from "../../types/chats";
+import { readStoredArray } from "../../utils/storage";
 import ChatList from "./ChatList";
 import ChatWindow from "./ChatWindow";
 
@@ -25,86 +26,86 @@ export default function ChatMenu({ categories }: ChatMenuProps) {
   const { user } = useAuth();
   const storageKey = getStorageKey(user?.email?.trim().toLowerCase() ?? "");
   const [isOpen, setIsOpen] = useState(false);
-  const [conversations, setConversations] = useState<Conversation[]>([]);
-  const [activeId, setActiveId] = useState<string | null>(null);
-  const [loadedKey, setLoadedKey] = useState("");
   const wrapperRef = useRef<HTMLDivElement>(null);
 
   const closeMenu = useCallback(() => setIsOpen(false), []);
   useClickOutside(wrapperRef, closeMenu);
 
-  useEffect(() => {
-    if (categories.length === 0) return;
-
-    let savedConversations: Conversation[] = [];
-
-    try {
-      const raw = localStorage.getItem(storageKey);
-      const parsed: unknown = raw ? JSON.parse(raw) : [];
-      if (Array.isArray(parsed)) {
-        savedConversations = parsed as Conversation[];
-      }
-    } catch {
-      savedConversations = [];
-    }
-
-    const nextConversations = categories.map((category) => {
-      const saved = savedConversations.find(
-        (conversation) => conversation.id === category.id,
-      );
-
-      return saved
-        ? { ...saved, name: getShopName(category) }
-        : {
-            id: category.id,
-            name: getShopName(category),
-            date: "",
-            unread: 0,
-            messages: [],
-          };
-    });
-
-    setConversations(nextConversations);
-    setActiveId((currentId) =>
-      nextConversations.some((conversation) => conversation.id === currentId)
-        ? currentId
-        : nextConversations[0]?.id ?? null,
-    );
-    setLoadedKey(storageKey);
-  }, [categories, storageKey]);
-
-  useEffect(() => {
-    if (loadedKey !== storageKey) return;
-
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(conversations));
-    } catch {
-      return;
-    }
-  }, [conversations, loadedKey, storageKey]);
-
-  const activeConversation = conversations.find(
-    (conversation) => conversation.id === activeId,
+  return (
+    <div className="chat-menu-wrap" ref={wrapperRef}>
+      <TopBarButton
+        icon="bi-send"
+        label={t("topbar.chat")}
+        className={isOpen ? "active" : ""}
+        onClick={() => setIsOpen((open) => !open)}
+      />
+      <ChatPopup
+        key={storageKey}
+        categories={categories}
+        storageKey={storageKey}
+        isOpen={isOpen}
+        onClose={closeMenu}
+      />
+    </div>
   );
+}
 
+interface ChatPopupProps extends ChatMenuProps {
+  storageKey: string;
+  isOpen: boolean;
+  onClose: () => void;
+}
+
+function ChatPopup({ categories, storageKey, isOpen, onClose }: ChatPopupProps) {
+  const [savedConversations, setSavedConversations] = useState(() =>
+    readStoredArray<Conversation>(storageKey),
+  );
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+
+  if (!isOpen) return null;
+
+  const savedById = new Map(
+    savedConversations.map((conversation) => [conversation.id, conversation]),
+  );
+  const conversations = categories.map((category): Conversation => ({
+    date: "",
+    unread: 0,
+    messages: [],
+    ...savedById.get(category.id),
+    id: category.id,
+    name: getShopName(category),
+  }));
+  const activeConversation =
+    conversations.find((conversation) => conversation.id === selectedId) ?? conversations[0];
   const totalUnread = conversations.reduce(
     (total, conversation) => total + conversation.unread,
     0,
   );
 
+  const saveConversation = (conversation: Conversation) => {
+    const nextConversations = [
+      ...savedConversations.filter((saved) => saved.id !== conversation.id),
+      conversation,
+    ];
+    setSavedConversations(nextConversations);
+
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(nextConversations));
+    } catch {
+      return;
+    }
+  };
+
   const handleSelect = (id: string) => {
-    setActiveId(id);
-    setConversations((current) =>
-      current.map((conversation) =>
-        conversation.id === id
-          ? { ...conversation, unread: 0 }
-          : conversation,
-      ),
-    );
+    const conversation = conversations.find((item) => item.id === id);
+    if (!conversation) return;
+
+    setSelectedId(id);
+    if (conversation.unread) saveConversation({ ...conversation, unread: 0 });
   };
 
   const handleSend = (text: string) => {
-    if (!activeId) return;
+    if (!activeConversation) return;
 
     const now = new Date();
     const time = now.toLocaleTimeString("vi-VN", {
@@ -116,70 +117,48 @@ export default function ChatMenu({ categories }: ChatMenuProps) {
       month: "2-digit",
     });
 
-    setConversations((current) =>
-      current.map((conversation) =>
-        conversation.id === activeId
-          ? {
-              ...conversation,
-              date,
-              unread: 0,
-              messages: [
-                ...conversation.messages,
-                {
-                  id: Date.now(),
-                  from: "me",
-                  text,
-                  time,
-                },
-              ],
-            }
-          : conversation,
-      ),
-    );
+    saveConversation({
+      ...activeConversation,
+      date,
+      unread: 0,
+      messages: [
+        ...activeConversation.messages,
+        { id: now.getTime(), from: "me", text, time },
+      ],
+    });
   };
 
   return (
-    <div className="chat-menu-wrap" ref={wrapperRef}>
-      <TopBarButton
-        icon="bi-send"
-        label={t("topbar.chat")}
-        className={isOpen ? "active" : ""}
-        onClick={() => setIsOpen((open) => !open)}
-      />
+    <section className="chat-popup" role="dialog" aria-label="Trò chuyện">
+      <div className="chat-head">
+        <h5>
+          Chat {totalUnread > 0 && <small>({totalUnread})</small>}
+        </h5>
+        <button type="button" title="Đóng" aria-label="Đóng trò chuyện" onClick={onClose}>
+          <i className="bi bi-x-lg" />
+        </button>
+      </div>
 
-      {isOpen && (
-        <section className="chat-popup" role="dialog" aria-label="Trò chuyện">
-          <div className="chat-head">
-            <h5>
-              Chat {totalUnread > 0 && <small>({totalUnread})</small>}
-            </h5>
-            <button type="button" title="Đóng" aria-label="Đóng trò chuyện" onClick={closeMenu}>
-              <i className="bi bi-x-lg" />
-            </button>
+      <div className="chat-body">
+        <ChatList
+          conversations={conversations}
+          activeId={activeConversation?.id ?? null}
+          onSelect={handleSelect}
+        />
+
+        {activeConversation ? (
+          <ChatWindow
+            key={activeConversation.id}
+            conversation={activeConversation}
+            onSend={handleSend}
+          />
+        ) : (
+          <div className="chat-window chat-unavailable">
+            <i className="bi bi-chat-dots" aria-hidden="true" />
+            <span>Chưa có cửa hàng để trò chuyện.</span>
           </div>
-
-          <div className="chat-body">
-            <ChatList
-              conversations={conversations}
-              activeId={activeId}
-              onSelect={handleSelect}
-            />
-
-            {activeConversation ? (
-              <ChatWindow
-                key={activeConversation.id}
-                conversation={activeConversation}
-                onSend={handleSend}
-              />
-            ) : (
-              <div className="chat-window chat-unavailable">
-                <i className="bi bi-chat-dots" aria-hidden="true" />
-                <span>Chưa có cửa hàng để trò chuyện.</span>
-              </div>
-            )}
-          </div>
-        </section>
-      )}
-    </div>
+        )}
+      </div>
+    </section>
   );
 }
